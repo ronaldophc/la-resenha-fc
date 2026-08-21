@@ -4,9 +4,12 @@
   </NuxtLayout>
   <LoadingOverlay />
   <ToastContainer />
+  <Analytics />
 </template>
 
 <script setup lang="ts">
+
+import { Analytics } from '@vercel/analytics/vue';
 import { useHead } from '#imports';
 import { useSiteSettings } from '~/composables/useSiteSettings';
 import LoadingOverlay from '~/components/ui/LoadingOverlay.vue';
