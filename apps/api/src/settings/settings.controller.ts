@@ -11,7 +11,12 @@ import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagg
 export class SettingsController {
   constructor(private readonly settingsService: SettingsService) {}
 
-  @ApiOperation({ summary: 'Retorna as configurações gerais do site/clube' })
+  @ApiOperation({
+    summary: 'Retorna as configurações gerais do site/clube',
+    description:
+      'Inclui ownClubTeamId, derivado de Team.isOwnClub — é null quando nenhum time ' +
+      'está marcado como clube dono (nesse caso o site público não lista partidas).',
+  })
   @ApiResponse({ status: 200, description: 'Configurações retornadas com sucesso' })
   @Get()
   async get() {
@@ -22,6 +27,7 @@ export class SettingsController {
   @ApiResponse({ status: 200, description: 'Configurações atualizadas com sucesso' })
   @ApiResponse({ status: 400, description: 'Dados de entrada malformados ou inválidos' })
   @ApiResponse({ status: 401, description: 'Não autorizado' })
+  @ApiResponse({ status: 404, description: 'Time informado em ownClubTeamId não encontrado' })
   @ApiBearerAuth()
   @Patch()
   @UseGuards(JwtAuthGuard, RolesGuard)

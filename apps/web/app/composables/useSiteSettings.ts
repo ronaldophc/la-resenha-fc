@@ -3,6 +3,8 @@ import { useApi } from '~/composables/useApi';
 
 export interface SiteSettings {
   clubName: string;
+  /** Time (Team.id) que representa o clube; null = nenhum definido. */
+  ownClubTeamId?: number | null;
   logoUrl?: string | null;
   bannerUrl?: string | null;
   socialTitle?: string | null;

@@ -1488,6 +1488,7 @@
     },
     "/settings": {
       "get": {
+        "description": "Inclui ownClubTeamId, derivado de Team.isOwnClub — é null quando nenhum time está marcado como clube dono (nesse caso o site público não lista partidas).",
         "operationId": "SettingsController_get",
         "parameters": [],
         "responses": {
@@ -1522,6 +1523,9 @@
           },
           "401": {
             "description": "Não autorizado"
+          },
+          "404": {
+            "description": "Time informado em ownClubTeamId não encontrado"
           }
         },
         "security": [
@@ -1977,7 +1981,7 @@
           "title": {
             "type": "string",
             "description": "Título da notícia",
-            "example": "La Resenha FC vence o clássico local por 3x1!",
+            "example": "Time vence o clássico local por 3x1!",
             "maxLength": 200
           },
           "content": {
@@ -2066,7 +2070,7 @@
           "name": {
             "type": "string",
             "description": "Nome do time",
-            "example": "La Resenha FC"
+            "example": "Tabajara FC"
           },
           "logoUrl": {
             "type": "string",
@@ -2084,7 +2088,7 @@
           "name": {
             "type": "string",
             "description": "Nome do time",
-            "example": "La Resenha FC"
+            "example": "Tabajara FC"
           },
           "logoUrl": {
             "type": "string",
@@ -2243,10 +2247,16 @@
       "UpdateSettingsDto": {
         "type": "object",
         "properties": {
+          "ownClubTeamId": {
+            "type": "object",
+            "description": "ID do time (tabela teams) que representa o clube dono do site. É por ele que o site público filtra as partidas e destaca a linha da classificação. Enviar null desmarca o clube — nesse caso o site deixa de listar as partidas.",
+            "example": 1,
+            "nullable": true
+          },
           "clubName": {
             "type": "string",
             "description": "Nome do clube",
-            "example": "La Resenha FC"
+            "example": "Tabajara FC"
           },
           "logoUrl": {
             "type": "object",
