@@ -1,15 +1,26 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+import tailwindcss from '@tailwindcss/vite'
+
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
   ssr: true,
+  // tailwind.css primeiro: declara a ordem das cascade layers (legacy < utilities).
   css: [
+    '~/assets/css/tailwind.css',
     '~/assets/css/main.css'
   ],
+  vite: {
+    plugins: [tailwindcss()]
+  },
   app: {
     head: {
       // Favicon estático do projeto — pacote em apps/web/public/favicon/
       link: [
+        // Fontes do novo design — Bebas Neue (display) + Barlow (corpo)
+        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
+        { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap' },
         { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon/favicon-32x32.png' },
         { rel: 'icon', type: 'image/png', sizes: '96x96', href: '/favicon/favicon-96x96.png' },
         { rel: 'icon', type: 'image/png', sizes: '16x16', href: '/favicon/favicon-16x16.png' },

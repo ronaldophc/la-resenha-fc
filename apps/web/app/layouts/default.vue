@@ -24,7 +24,7 @@ import AppFooter from '~/components/layout/AppFooter.vue';
 
 .app-content {
   flex-grow: 1;
-  padding-top: 80px; /* Offset for fixed header (h-20) */
+  /* O header agora é sticky (fica no fluxo), então não precisa de offset. */
 }
 </style>
 
