@@ -4,7 +4,7 @@ import { ApiProperty } from '@nestjs/swagger';
 export class CreateNewsDto {
   @ApiProperty({
     description: 'Título da notícia',
-    example: 'La Resenha FC vence o clássico local por 3x1!',
+    example: 'Time vence o clássico local por 3x1!',
     maxLength: 200,
   })
   @IsString({ message: 'O título deve ser uma string válida.' })

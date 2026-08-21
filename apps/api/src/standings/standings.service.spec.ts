@@ -20,7 +20,7 @@ describe('StandingsService', () => {
     updatedAt: new Date(),
   };
 
-  const mockTeamA = { id: 2, name: 'Resenha FC', isOwnClub: true };
+  const mockTeamA = { id: 2, name: 'Tabajara FC', isOwnClub: true };
   const mockTeamB = { id: 3, name: 'Tabajara FC', isOwnClub: false };
 
   const mockEnrollmentA = {
@@ -145,7 +145,7 @@ describe('StandingsService', () => {
 
       expect(result).toHaveLength(2);
       const first = result[0];
-      expect(first.teamId).toBe(2); // Resenha venceu => 1º
+      expect(first.teamId).toBe(2); // Tabajara venceu => 1º
       expect(first.position).toBe(1);
       expect(first.points).toBe(3);
       expect(first.played).toBe(1);

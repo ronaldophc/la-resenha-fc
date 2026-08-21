@@ -51,7 +51,7 @@ definePageMeta({
 });
 
 useHead({
-  title: 'Painel Admin - La Resenha FC',
+  title: 'Painel Admin',
 });
 
 const { user } = useAuth();

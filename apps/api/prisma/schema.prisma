@@ -86,7 +86,7 @@ model Team {
   id          Int        @id @default(autoincrement())
   name        String     @unique
   logoUrl     String?    @map("logo_url")
-  // Identifica o time da casa (La Resenha) para o site público
+  // Identifica o clube dono do site (usado pelo site público)
   isOwnClub   Boolean    @default(false) @map("is_own_club")
   createdAt   DateTime   @default(now()) @map("created_at")
   updatedAt   DateTime   @updatedAt @map("updated_at")
@@ -102,7 +102,7 @@ model Team {
 model Match {
   id             Int           @id @default(autoincrement())
   date           DateTime
-  // Legado: nome textual do adversário (perspectiva do La Resenha).
+  // Legado: nome textual do adversário (perspectiva do clube dono do site).
   // Mantido preenchido para compatibilidade com o site público durante a transição.
   opponent       String
   location       String
@@ -149,7 +149,9 @@ model News {
 // Configurações gerais do site/clube (registro único, id = 1)
 model SiteSettings {
   id           Int      @id @default(1)
-  clubName     String   @default("La Resenha FC") @map("club_name")
+  // Nome exibido no site. O valor real é definido em /admin/configuracoes;
+  // este default só vale para um banco novo, por isso é genérico.
+  clubName     String   @default("Clube") @map("club_name")
   logoUrl      String?  @map("logo_url")
   bannerUrl    String?  @map("banner_url") // imagem do banner da home
   // Textos da seção de redes sociais da home

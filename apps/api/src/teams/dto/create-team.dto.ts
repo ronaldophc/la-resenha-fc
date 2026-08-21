@@ -4,7 +4,7 @@ import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
 export class CreateTeamDto {
   @ApiProperty({
     description: 'Nome do time',
-    example: 'La Resenha FC',
+    example: 'Tabajara FC',
   })
   @IsString()
   @IsNotEmpty({ message: 'O nome do time é obrigatório.' })
