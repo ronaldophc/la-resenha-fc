@@ -12,8 +12,8 @@ describe('NewsController', () => {
 
   const mockNews: News = {
     id: 1,
-    title: 'La Resenha FC Campeão',
-    content: 'O time do La Resenha FC sagrou-se campeão após uma final emocionante de muitos gols.',
+    title: 'Time Campeão',
+    content: 'O time sagrou-se campeão após uma final emocionante de muitos gols.',
     imageUrl: 'https://exemplo.com/foto.jpg',
     publishedAt: new Date('2026-06-22T20:00:00Z'),
     authorId: 2,
@@ -57,8 +57,8 @@ describe('NewsController', () => {
   describe('create', () => {
     it('should create a news post with req.user.id as authorId', async () => {
       const dto: CreateNewsDto = {
-        title: 'La Resenha FC Campeão',
-        content: 'O time do La Resenha FC sagrou-se campeão após uma final emocionante de muitos gols.',
+        title: 'Time Campeão',
+        content: 'O time sagrou-se campeão após uma final emocionante de muitos gols.',
         imageUrl: 'https://exemplo.com/foto.jpg',
         publishedAt: '2026-06-22T20:00:00Z',
       };

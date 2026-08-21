@@ -4,7 +4,7 @@
       <div class="auth-logo-wrapper">
         <NuxtLink to="/" class="auth-logo-link">
           <span class="logo-badge">LR</span>
-          <span class="logo-text">La Resenha FC</span>
+          <span class="logo-text">{{ settings.clubName }}</span>
         </NuxtLink>
       </div>
       <slot />
@@ -14,6 +14,14 @@
 
 <script setup lang="ts">
 // Blank layout for auth pages, no public header/footer
+import { onMounted } from 'vue';
+import { useSiteSettings } from '~/composables/useSiteSettings';
+
+const { settings, load: loadSettings } = useSiteSettings();
+
+onMounted(() => {
+  loadSettings();
+});
 </script>
 
 <style scoped>

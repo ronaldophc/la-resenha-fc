@@ -1,8 +1,23 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
+import { IsInt, IsNotEmpty, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
+import { Type } from 'class-transformer';
 
 export class UpdateSettingsDto {
-  @ApiProperty({ description: 'Nome do clube', example: 'La Resenha FC', required: false })
+  @ApiProperty({
+    description:
+      'ID do time (tabela teams) que representa o clube dono do site. É por ele que o ' +
+      'site público filtra as partidas e destaca a linha da classificação. Enviar null ' +
+      'desmarca o clube — nesse caso o site deixa de listar as partidas.',
+    example: 1,
+    required: false,
+    nullable: true,
+  })
+  @IsOptional()
+  @IsInt({ message: 'O time do clube deve ser um ID numérico.' })
+  @Type(() => Number)
+  ownClubTeamId?: number | null;
+
+  @ApiProperty({ description: 'Nome do clube', example: 'Tabajara FC', required: false })
   @IsOptional()
   @IsString()
   @IsNotEmpty({ message: 'O nome do clube não pode ficar vazio.' })

@@ -15,7 +15,7 @@ describe('MatchesService', () => {
   let service: MatchesService;
   let prisma: PrismaService;
 
-  const mockOwnClub = { id: 1, name: 'La Resenha', isOwnClub: true };
+  const mockOwnClub = { id: 1, name: 'Tabajara FC', isOwnClub: true };
   const mockOpponentTeam = { id: 2, name: 'Adversário FC', isOwnClub: false };
 
   const mockMatch = {

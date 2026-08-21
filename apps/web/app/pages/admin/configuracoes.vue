@@ -15,7 +15,43 @@
     <VCard v-else class="settings-form-card" variant="featured">
       <form @submit.prevent="handleSubmit" class="settings-form">
         <h3 class="form-section-title">Identidade do Time</h3>
+
+        <!-- Sem clube marcado o site público não lista partidas nem destaca a
+             linha da classificação: é o aviso mais importante desta tela. -->
+        <div v-if="!form.ownClubTeamId" class="own-club-warning">
+          <span class="own-club-warning__icon">⚠️</span>
+          <div>
+            <strong>Nenhum time está definido como o clube do site.</strong>
+            <p>
+              Enquanto isso não for definido, o site público <strong>não exibe as partidas</strong>
+              e não destaca o time na tabela de classificação. Selecione o time abaixo.
+            </p>
+          </div>
+        </div>
+
         <div class="form-grid">
+          <div class="form-group">
+            <label for="ownClubTeamId">Time do Clube *</label>
+            <select
+              v-model="form.ownClubTeamId"
+              id="ownClubTeamId"
+              class="form-input"
+              @change="onOwnClubChange"
+            >
+              <option :value="null">— Selecione o time —</option>
+              <option v-for="team in teams" :key="team.id" :value="team.id">
+                {{ team.name }}
+              </option>
+            </select>
+            <p class="form-help">
+              Qual time cadastrado representa este clube. É por ele que o site filtra as
+              partidas e destaca a linha da classificação.
+              <template v-if="teams.length === 0">
+                Nenhum time cadastrado ainda — cadastre em <strong>Times</strong> primeiro.
+              </template>
+            </p>
+          </div>
+
           <div class="form-group">
             <label for="clubName">Nome do Time *</label>
             <input
@@ -24,10 +60,13 @@
               id="clubName"
               required
               maxlength="80"
-              placeholder="Ex: La Resenha FC"
+              placeholder="Ex: Nome do clube"
               class="form-input"
             />
-            <p class="form-help">Usado no site inteiro e também no time da tabela de classificação.</p>
+            <p class="form-help">
+              Usado no site inteiro. Ao salvar, este nome é <strong>aplicado ao time
+              selecionado acima</strong> (eles ficam sempre em sincronia).
+            </p>
           </div>
 
           <div class="form-group">
@@ -115,7 +154,7 @@ definePageMeta({
 });
 
 useHead({
-  title: 'Configurações Gerais - La Resenha FC',
+  title: 'Configurações Gerais',
 });
 
 const { request } = useApi();
@@ -124,7 +163,10 @@ const { load: reloadSiteSettings } = useSiteSettings();
 const loading = ref(true);
 const submitting = ref(false);
 
-const form = ref({
+const teams = ref<Array<{ id: number; name: string }>>([]);
+
+const form = ref<{ ownClubTeamId: number | null; [k: string]: any }>({
+  ownClubTeamId: null,
   clubName: '',
   logoUrl: '',
   bannerUrl: '',
@@ -141,9 +183,14 @@ const { showFeedback, getErrorMessage } = useFeedback();
 const loadSettings = async () => {
   loading.value = true;
   try {
-    const res = await request<any>('/settings');
+    const [res, teamsRes] = await Promise.all([
+      request<any>('/settings'),
+      request<any>('/teams').catch(() => []),
+    ]);
     const data = res?.data || res;
+    teams.value = Array.isArray(teamsRes) ? teamsRes : (teamsRes?.data || []);
     form.value = {
+      ownClubTeamId: data.ownClubTeamId ?? null,
       clubName: data.clubName || '',
       logoUrl: data.logoUrl || '',
       bannerUrl: data.bannerUrl || '',
@@ -160,6 +207,17 @@ const loadSettings = async () => {
   } finally {
     loading.value = false;
   }
+};
+
+/**
+ * Ao escolher o time, se o nome do clube ainda estiver vazio, adota o nome do
+ * time. Evita a surpresa de salvar e ver o time renomeado para um nome
+ * genérico (o clubName é aplicado ao time no save).
+ */
+const onOwnClubChange = () => {
+  if (form.value.clubName?.trim()) return;
+  const team = teams.value.find(t => t.id === form.value.ownClubTeamId);
+  if (team) form.value.clubName = team.name;
 };
 
 const handleSubmit = async () => {
@@ -210,6 +268,33 @@ onMounted(() => {
   font-size: 1.1rem;
   color: #a3a3a3;
   margin: 4px 0 0 0;
+}
+
+.own-club-warning {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  border: 3px solid #ffb300;
+  background-color: rgba(255, 179, 0, 0.12);
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+}
+
+.own-club-warning__icon {
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.own-club-warning strong {
+  color: #ffb300;
+}
+
+.own-club-warning p {
+  margin: 4px 0 0 0;
+  color: #e0e0e0;
+  font-size: 0.95rem;
+  line-height: 1.45;
 }
 
 .settings-form-card {

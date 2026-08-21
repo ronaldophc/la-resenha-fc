@@ -85,7 +85,7 @@ import { useSiteSettings } from '~/composables/useSiteSettings';
 import { SOCIAL_ICONS, buildSocialLinks } from '~/utils/socialLinks';
 
 useHead({
-  title: 'Patrocinadores - La Resenha FC',
+  title: 'Patrocinadores',
   meta: [
     { name: 'description', content: 'Conheça as marcas e parceiros que apoiam o time.' }
   ]

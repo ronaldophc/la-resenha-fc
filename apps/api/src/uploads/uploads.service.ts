@@ -2,6 +2,13 @@ import { Injectable, BadRequestException, InternalServerErrorException } from '@
 import { ConfigService } from '@nestjs/config';
 import { v2 as cloudinary } from 'cloudinary';
 
+/**
+ * Pasta padrão no Cloudinary quando CLOUDINARY_FOLDER não é definida.
+ * Genérica de propósito: o mesmo código atende vários clubes. Cada instalação
+ * deve definir CLOUDINARY_FOLDER com um nome próprio para isolar seus arquivos.
+ */
+export const DEFAULT_CLOUDINARY_FOLDER = 'club-site';
+
 @Injectable()
 export class UploadsService {
   private configured = false;
@@ -12,9 +19,10 @@ export class UploadsService {
     const cloudName = this.config.get<string>('CLOUDINARY_CLOUD_NAME');
     const apiKey = this.config.get<string>('CLOUDINARY_API_KEY');
     const apiSecret = this.config.get<string>('CLOUDINARY_API_SECRET');
-    // Isola os arquivos deste projeto numa pasta própria (conta pode ser
+    // Isola os arquivos desta instalação numa pasta própria (a conta pode ser
     // compartilhada com outros sistemas). Configurável via CLOUDINARY_FOLDER.
-    this.folder = this.config.get<string>('CLOUDINARY_FOLDER') || 'la-resenha-fc';
+    this.folder =
+      this.config.get<string>('CLOUDINARY_FOLDER') || DEFAULT_CLOUDINARY_FOLDER;
 
     if (cloudName && apiKey && apiSecret) {
       cloudinary.config({

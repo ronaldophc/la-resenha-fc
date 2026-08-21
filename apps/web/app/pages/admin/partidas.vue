@@ -3,7 +3,7 @@
     <div class="page-header">
       <div>
         <h1>Gerenciar Partidas</h1>
-        <p class="page-subtitle">Cadastre os resultados e as informações de confrontos do La Resenha FC.</p>
+        <p class="page-subtitle">Cadastre os resultados e as informações de confrontos do {{ settings.clubName }}.</p>
       </div>
       <VButton @click="openForm" variant="primary" class="new-match-btn">
         Nova Partida ⚽
@@ -263,6 +263,7 @@ import { ref, onMounted, computed, watch } from 'vue';
 import { useHead, definePageMeta } from '#imports';
 import { useApi } from '~/composables/useApi';
 import { useFeedback } from '~/composables/useFeedback';
+import { useSiteSettings } from '~/composables/useSiteSettings';
 import { formatDateTime, toDatetimeLocal } from '~/utils/formatters';
 import VCard from '~/components/ui/VCard.vue';
 import VButton from '~/components/ui/VButton.vue';
@@ -274,7 +275,7 @@ definePageMeta({
 });
 
 useHead({
-  title: 'Gerenciar Partidas - La Resenha FC',
+  title: 'Gerenciar Partidas',
 });
 
 interface Team {
@@ -308,6 +309,7 @@ interface Match {
 }
 
 const { request } = useApi();
+const { settings, load: loadSettings } = useSiteSettings();
 
 const matches = ref<Match[]>([]);
 const loading = ref(true);
@@ -357,7 +359,7 @@ watch(() => form.value.championshipId, (champId) => {
   }
 });
 
-// Pré-seleciona o La Resenha como mandante assim que os times carregarem
+// Pré-seleciona o clube dono do site como mandante assim que os times carregarem
 watch(ownClub, (club) => {
   if (club && !isEditing.value && form.value.homeTeamId === '') {
     form.value.homeTeamId = club.id;
@@ -365,7 +367,7 @@ watch(ownClub, (club) => {
 });
 
 const formatMatchup = (match: Match) => {
-  const home = match.homeTeam?.name || (match.awayTeam ? null : 'La Resenha');
+  const home = match.homeTeam?.name || (match.awayTeam ? null : ownClub.value?.name ?? settings.value.clubName);
   const away = match.awayTeam?.name || match.opponent;
   return `${home || '?'} x ${away || '?'}`;
 };
@@ -540,6 +542,7 @@ const confirmDelete = async (match: Match) => {
 };
 
 onMounted(() => {
+  loadSettings();
   loadMatches();
   loadChampionships();
   loadTeams();

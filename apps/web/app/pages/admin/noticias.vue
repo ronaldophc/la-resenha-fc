@@ -3,7 +3,7 @@
     <div class="page-header">
       <div>
         <h1>Gerenciar Notícias</h1>
-        <p class="page-subtitle">Publique novidades, comunicados e artigos sobre o La Resenha FC.</p>
+        <p class="page-subtitle">Publique novidades, comunicados e artigos sobre o {{ settings.clubName }}.</p>
       </div>
       <VButton @click="openForm" variant="primary" class="new-news-btn">
         Nova Notícia ✍️
@@ -20,7 +20,7 @@
                 v-model="form.title" 
                 type="text" 
                 id="title" 
-                placeholder="Ex: La Resenha FC conquista a Taça das Comunidades 2026!" 
+                :placeholder="`Ex: ${settings.clubName} conquista a Taça das Comunidades!`" 
                 maxlength="200"
                 required
                 class="form-input"
@@ -139,6 +139,7 @@ import { useHead, definePageMeta } from '#imports';
 import Editor from '@tinymce/tinymce-vue';
 import { useApi } from '~/composables/useApi';
 import { useFeedback } from '~/composables/useFeedback';
+import { useSiteSettings } from '~/composables/useSiteSettings';
 import { formatDateTime } from '~/utils/formatters';
 import VCard from '~/components/ui/VCard.vue';
 import VButton from '~/components/ui/VButton.vue';
@@ -151,7 +152,7 @@ definePageMeta({
 });
 
 useHead({
-  title: 'Gerenciar Notícias - La Resenha FC',
+  title: 'Gerenciar Notícias',
 });
 
 interface User {
@@ -171,6 +172,7 @@ interface News {
 }
 
 const { request } = useApi();
+const { settings, load: loadSettings } = useSiteSettings();
 
 const newsItems = ref<News[]>([]);
 const loading = ref(true);
@@ -311,6 +313,7 @@ const confirmDelete = async (news: News) => {
 };
 
 onMounted(() => {
+  loadSettings();
   loadNews();
 });
 </script>

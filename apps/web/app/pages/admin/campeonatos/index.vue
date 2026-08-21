@@ -185,7 +185,7 @@ definePageMeta({
 });
 
 useHead({
-  title: 'Gerenciar Campeonatos - La Resenha FC',
+  title: 'Gerenciar Campeonatos',
 });
 
 interface Championship {
