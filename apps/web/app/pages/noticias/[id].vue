@@ -94,7 +94,7 @@ const getImageUrl = (url: string | undefined | null) => {
 useHead(() => {
   const plainText = article.value?.content ? article.value.content.replace(/<[^>]*>/g, '') : '';
   return {
-    title: article.value ? `${article.value.title} - La Resenha FC` : 'Carregando notícia... - La Resenha FC',
+    title: article.value ? article.value.title : 'Carregando notícia...',
     meta: [
       {
         name: 'description',

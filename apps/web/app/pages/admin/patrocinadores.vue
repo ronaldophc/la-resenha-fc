@@ -3,7 +3,7 @@
     <div class="page-header">
       <div>
         <h1>Gerenciar Patrocinadores</h1>
-        <p class="page-subtitle">Cadastre as marcas que apoiam o La Resenha FC. Elas aparecem no site e na home.</p>
+        <p class="page-subtitle">Cadastre as marcas que apoiam o {{ settings.clubName }}. Elas aparecem no site e na home.</p>
       </div>
       <VButton @click="openForm" variant="primary" class="new-sponsor-btn">
         Novo Patrocinador 🤝
@@ -115,6 +115,7 @@ import { ref, onMounted } from 'vue';
 import { useHead, definePageMeta } from '#imports';
 import { useApi } from '~/composables/useApi';
 import { useFeedback } from '~/composables/useFeedback';
+import { useSiteSettings } from '~/composables/useSiteSettings';
 import VCard from '~/components/ui/VCard.vue';
 import VButton from '~/components/ui/VButton.vue';
 import ImageUpload from '~/components/ui/ImageUpload.vue';
@@ -126,7 +127,7 @@ definePageMeta({
 });
 
 useHead({
-  title: 'Gerenciar Patrocinadores - La Resenha FC',
+  title: 'Gerenciar Patrocinadores',
 });
 
 interface Sponsor {
@@ -141,6 +142,7 @@ interface Sponsor {
 }
 
 const { request } = useApi();
+const { settings, load: loadSettings } = useSiteSettings();
 const { showFeedback, getErrorMessage } = useFeedback();
 
 const sponsors = ref<Sponsor[]>([]);
@@ -252,6 +254,7 @@ const confirmDelete = async (sponsor: Sponsor) => {
 };
 
 onMounted(() => {
+  loadSettings();
   loadSponsors();
 });
 </script>

@@ -29,24 +29,24 @@ describe('computeStandings', () => {
   it('calcula pontos, jogos, vitórias, empates, derrotas e gols', () => {
     const table = computeStandings(
       defaultConfig,
-      [enroll(1, 'Resenha'), enroll(2, 'Barcelona'), enroll(3, 'Real')],
+      [enroll(1, 'Tabajara'), enroll(2, 'Barcelona'), enroll(3, 'Real')],
       [
-        match(1, 2, 2, 1), // Resenha vence
+        match(1, 2, 2, 1), // Tabajara vence
         match(2, 3, 0, 0), // empate
-        match(3, 1, 1, 3), // Resenha vence fora
+        match(3, 1, 1, 3), // Tabajara vence fora
       ],
     );
 
-    const resenha = table.find((r) => r.teamId === 1)!;
-    expect(resenha.position).toBe(1);
-    expect(resenha.points).toBe(6);
-    expect(resenha.played).toBe(2);
-    expect(resenha.won).toBe(2);
-    expect(resenha.drawn).toBe(0);
-    expect(resenha.lost).toBe(0);
-    expect(resenha.goalsFor).toBe(5);
-    expect(resenha.goalsAgainst).toBe(2);
-    expect(resenha.goalDiff).toBe(3);
+    const tabajara = table.find((r) => r.teamId === 1)!;
+    expect(tabajara.position).toBe(1);
+    expect(tabajara.points).toBe(6);
+    expect(tabajara.played).toBe(2);
+    expect(tabajara.won).toBe(2);
+    expect(tabajara.drawn).toBe(0);
+    expect(tabajara.lost).toBe(0);
+    expect(tabajara.goalsFor).toBe(5);
+    expect(tabajara.goalsAgainst).toBe(2);
+    expect(tabajara.goalDiff).toBe(3);
 
     const barcelona = table.find((r) => r.teamId === 2)!;
     expect(barcelona.points).toBe(1);

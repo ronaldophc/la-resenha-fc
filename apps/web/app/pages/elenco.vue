@@ -82,7 +82,7 @@ import { useHead, useApi } from '#imports';
 import { useSiteSettings } from '~/composables/useSiteSettings';
 
 useHead({
-  title: 'Elenco - La Resenha FC',
+  title: 'Elenco',
   meta: [
     { name: 'description', content: 'Conheça os jogadores e craques do time — os guerreiros que dominam a quadra.' }
   ]

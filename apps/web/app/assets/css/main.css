@@ -513,7 +513,7 @@ a:hover {
   background-color: var(--color-surface-container-high);
 }
 
-/* Highlight row for La Resenha FC */
+/* Highlight row for the site owner club */
 .varzea-table tr.highlight-row td {
   background-color: rgba(255, 167, 38, 0.15);
   font-weight: 700;

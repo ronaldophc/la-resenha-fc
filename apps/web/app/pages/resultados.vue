@@ -171,9 +171,10 @@
 import { ref, computed, watch, onMounted } from 'vue';
 import { useHead, useApi } from '#imports';
 import BracketBoard from '~/components/ui/BracketBoard.vue';
+import { useSiteSettings } from '~/composables/useSiteSettings';
 
 useHead({
-  title: 'Campeonatos - La Resenha FC',
+  title: 'Campeonatos',
   meta: [
     { name: 'description', content: 'Acompanhe as partidas, o calendário e a tabela de classificação nas competições locais.' }
   ]
@@ -235,6 +236,7 @@ const isKnockout = computed(() => selectedFormat.value === 'MATA_MATA' || select
 const isFriendly = computed(() => selectedKey.value === 'friendly');
 
 const { request } = useApi();
+const { settings, load: loadSettings } = useSiteSettings();
 
 const formatMatchDate = (dateString: string) => {
   try {
@@ -270,7 +272,7 @@ const initials = (name?: string) => {
 };
 
 const mapMatch = (m: any): Match => {
-  const homeName: string = m.homeTeam?.name || 'La Resenha';
+  const homeName: string = m.homeTeam?.name || settings.value.clubName;
   const awayName: string = m.awayTeam?.name || m.opponent || 'Adversário';
   const scheduled = m.homeScore === null || m.homeScore === undefined;
   let result: 'won' | 'lost' | 'drawn' | null = null;
@@ -391,6 +393,7 @@ watch([selectedKey, selectedFilter], () => {
 });
 
 onMounted(async () => {
+  loadSettings();
   await loadChampionships();
 });
 </script>

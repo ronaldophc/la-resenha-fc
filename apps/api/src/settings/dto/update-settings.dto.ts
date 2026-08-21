@@ -2,7 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { IsNotEmpty, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
 
 export class UpdateSettingsDto {
-  @ApiProperty({ description: 'Nome do clube', example: 'La Resenha FC', required: false })
+  @ApiProperty({ description: 'Nome do clube', example: 'Tabajara FC', required: false })
   @IsOptional()
   @IsString()
   @IsNotEmpty({ message: 'O nome do clube não pode ficar vazio.' })
