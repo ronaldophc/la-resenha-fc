@@ -1,11 +1,18 @@
 /**
  * Backfill único da migração para o modelo de partidas com times reais:
- *  1. Marca (ou cria) o time "La Resenha" como clube da casa (isOwnClub)
- *  2. Para cada partida legada: mandante = La Resenha, visitante = time
+ *  1. Garante que exista um time marcado como clube da casa (isOwnClub)
+ *  2. Para cada partida legada: mandante = clube da casa, visitante = time
  *     criado/encontrado a partir do nome textual `opponent`
  *
+ * O nome do clube NÃO está fixo no script. A ordem de resolução é:
+ *  1. o time que já estiver com isOwnClub = true
+ *  2. OWN_CLUB_NAME (variável de ambiente) ou o primeiro argumento da linha
+ *     de comando — usado para criar/marcar o clube quando ainda não existe
+ * Se nada disso resolver, o script aborta em vez de inventar um nome.
+ *
  * Idempotente: pode rodar mais de uma vez sem duplicar nada.
- * Uso: node prisma/backfill-teams.js (a partir de apps/api)
+ * Uso: node prisma/backfill-teams.js "Nome do Clube"   (a partir de apps/api)
+ *  ou: OWN_CLUB_NAME="Nome do Clube" node prisma/backfill-teams.js
  */
 const { PrismaClient } = require('@prisma/client');
 
@@ -13,20 +20,26 @@ const prisma = new PrismaClient();
 
 async function main() {
   // 1. Clube da casa
-  let ownClub = await prisma.team.findFirst({
-    where: { name: { contains: 'resenha', mode: 'insensitive' } },
-  });
-  if (ownClub) {
-    if (!ownClub.isOwnClub) {
-      ownClub = await prisma.team.update({
-        where: { id: ownClub.id },
-        data: { isOwnClub: true },
-      });
+  const providedName = (process.env.OWN_CLUB_NAME || process.argv[2] || '').trim();
+
+  // Já marcado no banco? É a fonte mais confiável.
+  let ownClub = await prisma.team.findFirst({ where: { isOwnClub: true } });
+
+  if (!ownClub) {
+    if (!providedName) {
+      throw new Error(
+        'Nenhum time está marcado como clube da casa (isOwnClub) e nenhum nome foi ' +
+          'informado. Rode com OWN_CLUB_NAME="Nome do Clube" ou passe o nome como ' +
+          'primeiro argumento.',
+      );
     }
-  } else {
-    ownClub = await prisma.team.create({
-      data: { name: 'La Resenha', isOwnClub: true },
+    // Existe um time com esse nome? Só marca a flag; senão, cria.
+    const existing = await prisma.team.findFirst({
+      where: { name: { equals: providedName, mode: 'insensitive' } },
     });
+    ownClub = existing
+      ? await prisma.team.update({ where: { id: existing.id }, data: { isOwnClub: true } })
+      : await prisma.team.create({ data: { name: providedName, isOwnClub: true } });
   }
   console.log(`Clube da casa: ${ownClub.name} (id ${ownClub.id})`);
 
