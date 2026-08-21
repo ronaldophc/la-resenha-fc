@@ -1,0 +1,103 @@
+/* ============================================================
+   Tailwind v4 — tema "Varsity Pro" do La Resenha FC
+   ============================================================
+   Ordem das cascade layers: `legacy` (o main.css antigo, brutalista) tem a
+   MENOR prioridade; as utilities do Tailwind sempre vencem nas páginas novas.
+   Importamos o Tailwind SEM preflight de propósito, para não resetar as
+   páginas que ainda usam o design antigo (elas mantêm o reset do main.css). */
+@layer legacy, theme, base, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/* Dark mode por classe .dark (em vez de media query) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Cores da marca (escudo): usadas como bg-brand-dark, text-brand-accent, etc. */
+  --color-brand-dark: var(--brand-dark);
+  --color-brand-primary: var(--brand-primary);
+  --color-brand-accent: var(--brand-accent);
+
+  --font-display: "Bebas Neue", sans-serif;
+  --font-body: "Barlow", sans-serif;
+}
+
+/* Tema claro (base do site) */
+:root {
+  --radius: 0.5rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.21 0.03 264);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.21 0.03 264);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.21 0.03 264);
+  --primary: oklch(0.505 0.19 27.5);
+  --primary-foreground: oklch(0.98 0.003 247);
+  --secondary: oklch(0.97 0.006 247);
+  --secondary-foreground: oklch(0.21 0.03 264);
+  --muted: oklch(0.97 0.006 247);
+  --muted-foreground: oklch(0.55 0.02 264);
+  --accent: oklch(0.743 0.117 89.5);
+  --accent-foreground: oklch(0.21 0.02 30);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(0.92 0.004 264);
+  --input: oklch(0.92 0.004 264);
+  --ring: oklch(0.743 0.117 89.5);
+
+  --brand-dark: oklch(0.19 0.022 14);
+  --brand-primary: oklch(0.505 0.19 27.5);
+  --brand-accent: oklch(0.743 0.117 89.5);
+}
+
+/* Tema escuro — deltas */
+.dark {
+  --background: oklch(0.19 0.022 14);
+  --foreground: oklch(0.98 0.003 247);
+  --card: oklch(0.21 0.024 14);
+  --card-foreground: oklch(0.98 0.003 247);
+  --secondary: oklch(0.27 0.03 14);
+  --muted: oklch(0.27 0.03 14);
+  --muted-foreground: oklch(0.7 0.02 40);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  /* primary, accent e ring permanecem iguais ao tema claro */
+}
+
+@layer base {
+  body {
+    font-family: var(--font-body);
+  }
+  /* Como não usamos o preflight do Tailwind, replicamos aqui o essencial:
+     headings e links HERDAM a cor do contexto (senão o main.css legado força
+     branco nos títulos e vermelho nos links das páginas novas). Seletores de
+     classe do legado continuam prevalecendo; só a cor "crua" do elemento é
+     neutralizada. */
+  h1, h2, h3, h4, h5, h6 {
+    color: inherit;
+  }
+  a {
+    color: inherit;
+  }
+}

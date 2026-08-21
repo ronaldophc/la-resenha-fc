@@ -1,6 +1,10 @@
 @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;1,400&family=Oswald:wght@400;600;700&family=Public+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap');
 
+/* Todo o CSS legado (brutalista) vive numa cascade layer de baixa prioridade,
+   para que as utilities do Tailwind (páginas novas) sempre prevaleçam. */
+@layer legacy {
+
 /* Brutalist Icon & Texture Helpers */
 .material-symbols-outlined {
   font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
@@ -20,34 +24,35 @@
    ========================================== */
 :root {
   /* Colors */
-  --color-asphalt: #090909;
-  --color-background: #131313;
-  --color-surface: #131313;
-  --color-surface-dim: #131313;
-  --color-surface-bright: #393939;
-  --color-surface-container: #201f1f;
-  --color-surface-container-low: #1c1b1b;
-  --color-surface-container-high: #2a2a2a;
-  --color-surface-container-highest: #353534;
+  /* Dark tintado na família do brand-dark (oklch H≈14) para combinar com o site */
+  --color-asphalt: oklch(0.13 0.018 14);
+  --color-background: oklch(0.19 0.022 14);
+  --color-surface: oklch(0.19 0.022 14);
+  --color-surface-dim: oklch(0.17 0.02 14);
+  --color-surface-bright: oklch(0.33 0.028 14);
+  --color-surface-container: oklch(0.23 0.024 14);
+  --color-surface-container-low: oklch(0.21 0.024 14);
+  --color-surface-container-high: oklch(0.27 0.028 14);
+  --color-surface-container-highest: oklch(0.31 0.03 14);
   --color-goal-white: #f5f5f5;
-  --color-on-surface: #e5e2e1;
-  --color-on-surface-variant: #c9c0bb;
-  --color-on-background: #e5e2e1;
-  --color-outline-variant: #5a3d42;
+  --color-on-surface: #e7e2e1;
+  --color-on-surface-variant: #c9bfbb;
+  --color-on-background: #e7e2e1;
+  --color-outline-variant: oklch(0.4 0.06 18);
 
-  /* Paleta do escudo do C.A Independente: vinho/bordô + branco + estrela dourada + estrela vermelha */
-  --color-primary: #e5605f;            /* vermelho de destaque (texto/acentos/botões sobre fundo escuro) */
+  /* Acentos com o MESMO matiz do tema Varsity: vermelho (H≈27.5) + dourado (H≈89.5) + vinho */
+  --color-primary: oklch(0.62 0.2 27.5);          /* vermelho da marca, clareado p/ legibilidade no escuro */
   --color-on-primary: #ffffff;
-  --color-primary-container: #6e1f2e;  /* vinho do escudo (marca/cards/badges) */
-  --color-on-primary-container: #f3cdcd;
+  --color-primary-container: oklch(0.33 0.11 21); /* vinho (bg de badges/realces no escuro) */
+  --color-on-primary-container: oklch(0.9 0.05 25);
 
-  --color-secondary: #d64550;          /* vermelho do escudo (estrela/realces) */
+  --color-secondary: oklch(0.6 0.19 25);          /* vermelho de realces */
   --color-on-secondary: #ffffff;
-  --color-secondary-container: #6e1f2e;
+  --color-secondary-container: oklch(0.33 0.11 21);
 
-  --color-tertiary: #e7b23c;           /* dourado da estrela (detalhes/realces pontuais) */
+  --color-tertiary: oklch(0.743 0.117 89.5);      /* dourado da marca (brand-accent) */
   --color-on-tertiary: #2a1c00;
-  --color-tertiary-container: #a87d18;
+  --color-tertiary-container: oklch(0.5 0.1 88);
 
   /* Verde reservado APENAS para semântica de vitória/sucesso */
   --color-vibrant-turf: #4ade80;
@@ -517,4 +522,18 @@ a:hover {
 
 .varzea-table tr.highlight-row td:first-child {
   border-left: none;
+}
+
+} /* fim @layer legacy */
+
+/* IMPORTANTE: fora de qualquer @layer (maior prioridade que o @theme do Tailwind).
+   O `@theme inline` do Tailwind emite --color-background/primary/secondary
+   (apontando para --background/--primary branco/vermelho) e, por estarem no layer
+   `theme`, venceriam os valores legados — deixando o admin com fundo BRANCO.
+   Aqui reafirmamos os tokens legados (admin escuro). As páginas novas não usam
+   esses --color-*: elas usam --background/--primary direto via utilities. */
+:root {
+  --color-background: oklch(0.19 0.022 14);
+  --color-primary: oklch(0.62 0.2 27.5);
+  --color-secondary: oklch(0.6 0.19 25);
 }

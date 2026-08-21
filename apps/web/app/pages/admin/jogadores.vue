@@ -43,10 +43,10 @@
             <div class="form-group">
               <label for="position">Posição em Campo *</label>
               <select v-model="form.position" id="position" required class="form-input">
-                <option value="GOALKEEPER">Goleiro (GOALKEEPER)</option>
-                <option value="DEFENDER">Defensor (DEFENDER)</option>
-                <option value="MIDFIELDER">Meio-Campista (MIDFIELDER)</option>
-                <option value="FORWARD">Atacante (FORWARD)</option>
+                <option value="GOALKEEPER">Goleiro</option>
+                <option value="DEFENDER">Fixo</option>
+                <option value="MIDFIELDER">Ala</option>
+                <option value="FORWARD">Pivô</option>
               </select>
             </div>
 
@@ -211,9 +211,9 @@ const resetForm = () => {
 const translatePosition = (pos: string) => {
   const translations: Record<string, string> = {
     GOALKEEPER: 'Goleiro',
-    DEFENDER: 'Defensor',
-    MIDFIELDER: 'Meio-Campista',
-    FORWARD: 'Atacante'
+    DEFENDER: 'Fixo',
+    MIDFIELDER: 'Ala',
+    FORWARD: 'Pivô'
   };
   return translations[pos] || pos;
 };
