@@ -149,7 +149,9 @@ model News {
 // Configurações gerais do site/clube (registro único, id = 1)
 model SiteSettings {
   id           Int      @id @default(1)
-  clubName     String   @default("La Resenha FC") @map("club_name")
+  // Nome exibido no site. O valor real é definido em /admin/configuracoes;
+  // este default só vale para um banco novo, por isso é genérico.
+  clubName     String   @default("Clube") @map("club_name")
   logoUrl      String?  @map("logo_url")
   bannerUrl    String?  @map("banner_url") // imagem do banner da home
   // Textos da seção de redes sociais da home

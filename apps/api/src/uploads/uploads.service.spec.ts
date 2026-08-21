@@ -1,5 +1,5 @@
 import { BadRequestException, InternalServerErrorException } from '@nestjs/common';
-import { UploadsService } from './uploads.service';
+import { UploadsService, DEFAULT_CLOUDINARY_FOLDER } from './uploads.service';
 
 // Mock do SDK do Cloudinary
 jest.mock('cloudinary', () => ({
@@ -103,7 +103,7 @@ describe('UploadsService', () => {
       await service.upload(imageFile);
 
       expect(cloudinary.uploader.upload_stream).toHaveBeenCalledWith(
-        expect.objectContaining({ folder: 'la-resenha-fc' }),
+        expect.objectContaining({ folder: DEFAULT_CLOUDINARY_FOLDER }),
         expect.any(Function),
       );
     });

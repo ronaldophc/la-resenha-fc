@@ -30,7 +30,8 @@ export default defineNuxtConfig({
         { rel: 'apple-touch-icon', sizes: '152x152', href: '/favicon/apple-icon-152x152.png' },
         { rel: 'apple-touch-icon', sizes: '120x120', href: '/favicon/apple-icon-120x120.png' },
         { rel: 'apple-touch-icon', sizes: '76x76', href: '/favicon/apple-icon-76x76.png' },
-        { rel: 'manifest', href: '/favicon/manifest.json' }
+        // Manifest gerado em runtime (server/routes) para usar o nome do clube
+        { rel: 'manifest', href: '/manifest.webmanifest' }
       ],
       meta: [
         { name: 'msapplication-TileColor', content: '#ffffff' },
