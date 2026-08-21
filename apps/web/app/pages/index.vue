@@ -1,209 +1,290 @@
 <template>
-  <div class="landing-page">
-    <!-- Hero Section (banner configurável no admin; só aparece se configurado) -->
-    <section v-if="settings.bannerUrl" class="hero-section">
-      <div class="hero-bg-wrapper">
-        <img
-          class="hero-image"
-          :alt="settings.clubName"
-          :src="settings.bannerUrl"
-        />
-        <div class="grainy-overlay absolute inset-0"></div>
+  <div class="bg-background text-foreground">
+    <!-- 1. HERO + PRÓXIMO CONFRONTO -->
+    <section class="bg-brand-dark text-white">
+      <div class="mx-auto max-w-7xl px-6 py-14">
+        <div class="grid items-start gap-10 lg:grid-cols-12">
+          <!-- Conteúdo (7 col) -->
+          <div class="lg:col-span-7">
+            <p class="mb-4 text-xs font-bold uppercase tracking-widest text-brand-accent">
+              Várzea Raiz
+            </p>
+            <h1 class="font-display text-6xl uppercase italic leading-none md:text-8xl">
+              {{ settings.clubName }}
+            </h1>
+            <div class="mt-5 h-1 w-16 bg-brand-accent"></div>
+            <div class="relative mt-8 overflow-hidden rounded-xl ring-1 ring-white/10">
+              <img
+                v-if="settings.bannerUrl"
+                :src="settings.bannerUrl"
+                :alt="settings.clubName"
+                class="aspect-[21/9] w-full object-cover"
+              />
+              <div v-else class="grid aspect-[21/9] w-full place-items-center bg-white/5 text-xs uppercase tracking-widest text-white/30">
+                Imagem do time
+              </div>
+              <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-brand-dark/70 via-transparent to-transparent"></div>
+            </div>
+          </div>
+
+          <!-- Card Próximo Confronto (5 col) -->
+          <div class="lg:col-span-5">
+            <div class="rounded-2xl bg-white p-8 text-slate-900 shadow-2xl shadow-black/20">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                <span class="text-xs font-bold uppercase tracking-widest text-slate-500">Próximo Confronto</span>
+                <span v-if="nextMatch" class="bg-brand-primary px-2 py-1 text-[10px] font-bold uppercase tracking-widest text-white">
+                  {{ nextMatch.championship }}
+                </span>
+              </div>
+
+              <template v-if="nextMatch">
+                <div class="flex items-center justify-between gap-4 py-8">
+                  <div class="flex flex-1 flex-col items-center gap-2 text-center">
+                    <div class="grid size-16 place-items-center rounded-full bg-slate-100 ring-1 ring-slate-200">
+                      <img v-if="getTeamLogo(settings.clubName)" :src="getTeamLogo(settings.clubName)" :alt="settings.clubName" class="size-12 rounded-full object-contain" />
+                      <span v-else class="font-display text-xl uppercase text-slate-400">{{ initials(settings.clubName) }}</span>
+                    </div>
+                    <span class="font-display text-lg uppercase leading-tight">{{ settings.clubName }}</span>
+                  </div>
+
+                  <span class="font-display text-3xl italic text-slate-300">VS</span>
+
+                  <div class="flex flex-1 flex-col items-center gap-2 text-center">
+                    <div class="grid size-16 place-items-center rounded-full bg-slate-100 ring-1 ring-slate-200">
+                      <img v-if="getTeamLogo(nextMatch.opponent)" :src="getTeamLogo(nextMatch.opponent)" :alt="nextMatch.opponent" class="size-12 rounded-full object-contain" />
+                      <span v-else class="font-display text-xl uppercase text-slate-400">{{ initials(nextMatch.opponent) }}</span>
+                    </div>
+                    <span class="font-display text-lg uppercase leading-tight">{{ nextMatch.opponent }}</span>
+                  </div>
+                </div>
+
+                <div class="space-y-2 border-t border-slate-100 pt-4">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs uppercase tracking-widest text-slate-400">Local</span>
+                    <span class="text-sm font-medium text-slate-700">{{ nextMatch.location }}</span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs uppercase tracking-widest text-slate-400">Data</span>
+                    <span class="text-sm font-medium text-slate-700">{{ formatMatchDate(nextMatch.date) }}</span>
+                  </div>
+                </div>
+
+                <button
+                  class="mt-6 w-full cursor-pointer appearance-none border-0 bg-brand-primary py-3 text-xs font-bold uppercase tracking-widest text-white transition-colors hover:bg-brand-dark"
+                  @click="handleVerLocalizacao"
+                >
+                  Ver Localização
+                </button>
+              </template>
+
+              <div v-else class="py-12 text-center">
+                <p class="font-display text-2xl uppercase text-slate-800">Nenhum jogo agendado</p>
+                <p class="mt-2 text-sm text-slate-500">Acompanhe nossas redes para saber as próximas datas.</p>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- Main Content Grid -->
-    <div class="main-grid">
-      <!-- Side Column: Next Match Widget -->
-      <div class="side-column">
-        <div class="sticky-widget">
-          <h2 class="column-title">
-            <span class="material-symbols-outlined">event</span>
-            Próximo Confronto
-          </h2>
-          
-          <div v-if="nextMatch" class="next-match-card">
-            <div class="match-header">
-              <span class="match-date-badge">{{ formatMatchDate(nextMatch.date) }}</span>
-              <span class="match-type">{{ nextMatch.championship }}</span>
+    <!-- 2. ÚLTIMAS NOTÍCIAS -->
+    <section class="bg-background">
+      <div class="mx-auto max-w-7xl px-6 py-14">
+        <div class="mb-8 flex items-end justify-between border-b border-slate-200 pb-4">
+          <h2 class="font-display text-4xl uppercase tracking-tight md:text-5xl">Últimas Notícias</h2>
+          <span class="text-xs font-bold uppercase tracking-widest text-brand-primary">Fique por dentro</span>
+        </div>
+
+        <div v-if="newsList.length > 0" class="grid gap-8 md:grid-cols-3">
+          <NuxtLink v-for="n in newsList" :key="n.id" :to="'/noticias/' + n.id" class="group block">
+            <div class="overflow-hidden rounded-lg bg-slate-100">
+              <img
+                v-if="getImageUrl(n.imageUrl)"
+                :src="getImageUrl(n.imageUrl)"
+                :alt="n.title"
+                loading="lazy"
+                class="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-105"
+              />
+              <div v-else class="aspect-[4/3] w-full"></div>
             </div>
-            
-            <div class="match-vs-row">
-              <div class="team-box">
-                <div class="team-icon-wrapper team-home">
-                  <img v-if="getTeamLogo('La Resenha')" :src="getTeamLogo('La Resenha')" alt="La Resenha" class="team-logo-img" />
-                  <span v-else class="material-symbols-outlined">shield</span>
-                </div>
-                <span class="team-title">La Resenha</span>
+            <div class="mt-4">
+              <div class="mb-2 flex items-center gap-3">
+                <span class="bg-brand-primary px-2 py-1 text-[10px] font-bold uppercase tracking-widest text-white">Notícia</span>
+                <span class="text-xs uppercase tracking-widest text-slate-400">{{ formatRelativeTime(n.publishedAt) }}</span>
               </div>
-              
-              <div class="vs-divider">VS</div>
-              
-              <div class="team-box">
-                <div class="team-icon-wrapper team-away">
-                  <img v-if="getTeamLogo(nextMatch.opponent)" :src="getTeamLogo(nextMatch.opponent)" :alt="nextMatch.opponent" class="team-logo-img" />
-                  <span v-else class="material-symbols-outlined">sports_soccer</span>
-                </div>
-                <span class="team-title">{{ nextMatch.opponent }}</span>
-              </div>
+              <h3 class="font-display text-2xl uppercase leading-tight transition-colors group-hover:text-brand-primary">{{ n.title }}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-slate-600">{{ truncateText(n.content, 120) }}</p>
             </div>
-            
-            <div class="match-location-row">
-              <span class="material-symbols-outlined text-asphalt">location_on</span>
-              <span class="location-text">{{ nextMatch.location }}</span>
-            </div>
-            
-            <button class="location-btn" @click="handleVerLocalizacao">
-              Ver Localização
-            </button>
+          </NuxtLink>
+        </div>
+        <p v-else class="text-sm text-slate-500">Nenhuma notícia publicada ainda.</p>
+      </div>
+    </section>
+
+    <!-- 3. NOSSOS CRAQUES -->
+    <section class="bg-slate-50">
+      <div class="mx-auto max-w-7xl px-6 py-14">
+        <div class="mb-8 flex items-end justify-between gap-4">
+          <div>
+            <h2 class="font-display text-4xl uppercase tracking-tight md:text-5xl">Nossos Craques</h2>
+            <p class="mt-1 text-sm italic text-slate-500">Os atletas que defendem o {{ settings.clubName }}.</p>
           </div>
-          <div v-else class="no-match-card">
-            <span class="material-symbols-outlined no-match-icon">sports_soccer</span>
-            <h3 class="no-match-title">Nenhum Jogo Agendado</h3>
-            <p class="no-match-desc">Acompanhe nossas redes para saber as próximas datas de amistosos!</p>
+          <NuxtLink to="/elenco" class="hidden shrink-0 border-b-2 border-brand-accent pb-1 text-xs font-bold uppercase tracking-widest transition-colors hover:text-brand-primary md:inline-block">
+            Ver elenco completo
+          </NuxtLink>
+        </div>
+
+        <div v-if="players.length > 0" class="grid grid-cols-2 gap-4 md:grid-cols-4">
+          <div v-for="p in players" :key="p.id" class="group relative overflow-hidden rounded-lg bg-slate-800">
+            <img
+              v-if="getImageUrl(p.photoUrl)"
+              :src="getImageUrl(p.photoUrl)"
+              :alt="p.name"
+              loading="lazy"
+              class="aspect-[3/4] w-full object-cover transition-transform duration-700 group-hover:scale-105"
+            />
+            <div v-else class="grid aspect-[3/4] w-full place-items-center">
+              <span class="font-display text-5xl uppercase text-slate-600">{{ initials(p.name) }}</span>
+            </div>
+            <!-- Número da camisa em dourado -->
+            <span
+              v-if="p.number !== null && p.number !== undefined"
+              class="pointer-events-none absolute right-3 top-1 font-display text-6xl leading-none text-brand-accent/90 drop-shadow-lg"
+            >
+              {{ p.number }}
+            </span>
+            <!-- Gradiente permanente + nome/posição sempre visíveis -->
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-brand-dark via-brand-dark/25 to-transparent"></div>
+            <div class="absolute inset-x-0 bottom-0 p-4">
+              <p v-if="p.position" class="text-[11px] font-bold uppercase tracking-widest text-brand-accent">{{ positionLabel(p.position) }}</p>
+              <p class="font-display text-xl uppercase leading-tight text-white">{{ p.name }}</p>
+            </div>
+          </div>
+        </div>
+        <p v-else class="text-sm text-slate-500">Elenco em breve.</p>
+
+        <NuxtLink to="/elenco" class="mt-8 inline-block border-b-2 border-brand-accent pb-1 text-xs font-bold uppercase tracking-widest md:hidden">
+          Ver elenco completo
+        </NuxtLink>
+      </div>
+    </section>
+
+    <!-- 4. NOSSOS CONFRONTOS -->
+    <section class="bg-background">
+      <div class="mx-auto max-w-7xl px-6 py-14">
+        <div class="mb-8 flex items-end justify-between gap-4">
+          <h2 class="font-display text-4xl uppercase tracking-tight md:text-5xl">Nossos Confrontos</h2>
+          <NuxtLink to="/resultados" class="hidden shrink-0 border-b-2 border-brand-accent pb-1 text-xs font-bold uppercase tracking-widest transition-colors hover:text-brand-primary md:inline-block">Ver tabela completa</NuxtLink>
+        </div>
+
+        <div v-if="recentMatches.length > 0" class="overflow-hidden rounded-2xl border border-slate-100 shadow-sm">
+          <div
+            v-for="(m, i) in recentMatches"
+            :key="m.id"
+            class="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between"
+            :class="[i > 0 ? 'border-t border-slate-100' : '', !hasScore(m) ? 'bg-amber-50' : '']"
+          >
+            <div class="flex flex-1 flex-wrap items-center gap-3">
+              <span
+                class="px-2 py-1 text-[10px] font-bold uppercase tracking-widest"
+                :class="hasScore(m) ? 'bg-brand-dark text-white' : 'bg-brand-accent text-brand-dark'"
+              >{{ matchStatus(m) }}</span>
+
+              <span class="flex items-center gap-2">
+                <span class="grid size-7 shrink-0 place-items-center overflow-hidden rounded-full bg-slate-100 ring-1 ring-slate-200">
+                  <img v-if="teamCrest(m, 'home')" :src="teamCrest(m, 'home')" :alt="sideName(m, 'home')" class="size-6 object-contain" />
+                  <span v-else class="text-[9px] font-bold text-slate-400">{{ initials(sideName(m, 'home')) }}</span>
+                </span>
+                <span class="font-display text-lg uppercase">{{ sideName(m, 'home') }}</span>
+              </span>
+
+              <span class="font-display text-lg" :class="hasScore(m) ? resultColorClass(m) : 'text-slate-300'">
+                <template v-if="hasScore(m)">{{ m.homeScore }}–{{ m.awayScore }}</template>
+                <template v-else>vs</template>
+              </span>
+
+              <span class="flex items-center gap-2">
+                <span class="grid size-7 shrink-0 place-items-center overflow-hidden rounded-full bg-slate-100 ring-1 ring-slate-200">
+                  <img v-if="teamCrest(m, 'away')" :src="teamCrest(m, 'away')" :alt="sideName(m, 'away')" class="size-6 object-contain" />
+                  <span v-else class="text-[9px] font-bold text-slate-400">{{ initials(sideName(m, 'away')) }}</span>
+                </span>
+                <span class="font-display text-lg uppercase">{{ sideName(m, 'away') }}</span>
+              </span>
+            </div>
+
+            <div class="text-xs uppercase tracking-widest text-slate-400">
+              {{ formatShort(m.date) }}<template v-if="m.location"> · {{ m.location }}</template>
+            </div>
+          </div>
+        </div>
+        <p v-else class="text-sm text-slate-500">Nenhum confronto cadastrado ainda.</p>
+
+        <NuxtLink to="/resultados" class="mt-6 inline-block border-b-2 border-brand-accent pb-1 text-xs font-bold uppercase tracking-widest md:hidden">Ver tabela completa</NuxtLink>
+      </div>
+    </section>
+
+    <!-- Faixa de patrocinadores (carrossel) -->
+    <section v-if="sponsors.length > 0" class="border-y border-slate-100 bg-slate-50">
+      <div class="mx-auto max-w-7xl px-6 py-14">
+        <div class="mb-8 flex items-baseline justify-between">
+          <span class="text-xs font-bold uppercase tracking-widest text-slate-500">Patrocinadores</span>
+          <NuxtLink to="/patrocinadores" class="text-xs font-bold uppercase tracking-widest text-brand-primary transition-colors hover:text-brand-dark">Ver todos →</NuxtLink>
+        </div>
+        <div class="sponsors-viewport" ref="sponsorsViewport">
+          <div class="sponsors-track" :class="{ 'sponsors-track--animated': animateSponsors }" ref="sponsorsTrack">
+            <div class="sponsors-group" ref="sponsorsGroup">
+              <NuxtLink v-for="s in sponsors" :key="s.id" to="/patrocinadores" class="sponsors-item" :title="s.name">
+                <img v-if="s.logoUrl" :src="s.logoUrl" :alt="s.name" class="sponsors-logo" />
+                <span v-else class="sponsors-name">{{ s.name }}</span>
+              </NuxtLink>
+            </div>
+            <div v-if="animateSponsors" class="sponsors-group" aria-hidden="true">
+              <NuxtLink v-for="s in sponsors" :key="'dup-' + s.id" to="/patrocinadores" class="sponsors-item" tabindex="-1" :title="s.name">
+                <img v-if="s.logoUrl" :src="s.logoUrl" :alt="s.name" class="sponsors-logo" />
+                <span v-else class="sponsors-name">{{ s.name }}</span>
+              </NuxtLink>
+            </div>
           </div>
         </div>
       </div>
+    </section>
 
-      <!-- News Grid Section -->
-      <div class="news-column">
-        <h2 class="column-title">
-          <span class="material-symbols-outlined">newspaper</span>
-          Últimas Notícias
-        </h2>
-        
-        <div class="news-list-container">
-          <!-- Empty State for News -->
-          <div v-if="newsList.length === 0" class="no-news-card">
-            <span class="material-symbols-outlined no-news-icon">newspaper</span>
-            <h3 class="no-news-title">Nenhuma Notícia</h3>
-            <p class="no-news-desc">Fique ligado! Em breve traremos as últimas novidades e bastidores do La Resenha FC.</p>
-          </div>
-
-          <template v-else>
-            <!-- News Item 1 (Large Horizontal Card) -->
-            <div v-if="newsList[0]" class="news-large-card">
-              <div class="news-large-image-wrapper">
-                <img 
-                  class="news-large-image" 
-                  alt="Futsal shoes on court floor" 
-                  :src="getImageUrl(newsList[0].imageUrl) || 'https://lh3.googleusercontent.com/aida-public/AB6AXuDdAqTLGCOvKqUWgsFk_ssnOVImKofzs6MXVNV-XdhIlQYh2u6whLgM7mK6PeOEzmTk3A1r3olmNES7TZXgan4QZQt8cQrw3lGkq9vhict1xtvbdqN05g3IVP7qTJL2z6SQZyhiUMjYOFy1n9IsBnPQdrbi2ZgiURyfEQekXXPut5s64vpta-YEZkA22mIQ2ilHj02IjysyZ3NgngBNrrh7CvJgcX6CrKXFkoUS7yGi3boX3Hym_Q4O6D4XNZus6nYBFs9_7-7p5-k'"
-                />
-              </div>
-              <div class="news-large-content">
-                <div>
-                  <div class="news-meta">
-                    <span class="news-category-badge">Destaque</span>
-                    <span class="news-time">{{ formatRelativeTime(newsList[0].publishedAt) }}</span>
-                  </div>
-                  <h3 class="news-large-title">{{ newsList[0].title }}</h3>
-                  <p class="news-large-excerpt">{{ truncateText(newsList[0].content, 140) }}</p>
-                </div>
-                <NuxtLink :to="'/noticias/' + newsList[0].id" class="news-readmore-link">
-                  Ler Mais <span class="material-symbols-outlined">trending_flat</span>
-                </NuxtLink>
-              </div>
-            </div>
-
-            <!-- News Items 2 & 3 Grid -->
-            <div v-if="newsList.length > 1" class="news-subgrid">
-              <!-- News Item 2 -->
-              <NuxtLink v-if="newsList[1]" :to="'/noticias/' + newsList[1].id" class="news-small-card">
-                <div class="news-small-image-wrapper">
-                  <img 
-                    class="news-small-image" 
-                    alt="Futsal court play close up" 
-                    :src="getImageUrl(newsList[1].imageUrl) || 'https://lh3.googleusercontent.com/aida-public/AB6AXuCS77fmCK80jT9sxMhBjEojeH5HRdsHv11RTU525zbHoKckINqoxkUkDWFpIlptQPRjbcpqdb_-opgSCKYotqrJ01M0OwzKighTermNMoyNR2RdqWibcEEzsvP0eE30gEQ_4S355CXGaijlACI8bCex_XxyfG-l7TA5Ufr6KfdapOEteym6LV4gWKgI9BROXKhv30ExVQ19IXg0zItAj8EFmotIUmWz09SMhHexrBknaiy7tqoEFZ49U5SC4W5_GZ7bEoZjkNg_p7w'"
-                  />
-                </div>
-                <div class="news-small-content">
-                  <div class="news-meta">
-                    <span class="news-small-category-badge">Novidades</span>
-                    <span class="news-time">{{ formatRelativeTime(newsList[1].publishedAt) }}</span>
-                  </div>
-                  <h3 class="news-small-title">{{ newsList[1].title }}</h3>
-                  <p class="news-small-excerpt">{{ truncateText(newsList[1].content, 90) }}</p>
-                </div>
-              </NuxtLink>
-
-              <!-- News Item 3 -->
-              <NuxtLink v-if="newsList[2]" :to="'/noticias/' + newsList[2].id" class="news-small-card">
-                <div class="news-small-image-wrapper">
-                  <img 
-                    class="news-small-image" 
-                    alt="Vintage coach profile portrait" 
-                    :src="getImageUrl(newsList[2].imageUrl) || 'https://lh3.googleusercontent.com/aida-public/AB6AXuBr42OmetF_wU1vNZq8r9ERc6d1jSPl4ZkcKFF08CnTuXaqt71C4qiCCI6xGkZ2nBvcK5GsocaHZ6FrMnbFI1qGcxjwWs7qprtJTzc-21cm5aE0yHz1rwaOniHHvHNbtFHWcNqpnHaj0JoFwMLGgV3pi61Ku9HzZq62pRm-O89tN0KgvzWANPAjOSpBD3h6tBtAY7wpf1S1Zrn20SW2JwIODeUox-4m2qb4Qbm7fGBXGOTwJWwXxqJWGaYKvndi-9s4dZTe8zqyMVE'"
-                  />
-                </div>
-                <div class="news-small-content">
-                  <div class="news-meta">
-                    <span class="news-small-category-badge badge-history">História</span>
-                    <span class="news-time">{{ formatRelativeTime(newsList[2].publishedAt) }}</span>
-                  </div>
-                  <h3 class="news-small-title">{{ newsList[2].title }}</h3>
-                  <p class="news-small-excerpt">{{ truncateText(newsList[2].content, 90) }}</p>
-                </div>
-              </NuxtLink>
-            </div>
-          </template>
+    <!-- 5. FAIXA FINAL (CTA + redes) -->
+    <section class="bg-brand-dark text-white">
+      <div class="mx-auto max-w-3xl px-6 py-14 text-center">
+        <p class="text-xs font-bold uppercase tracking-[0.2em] text-brand-accent">
+          {{ settings.socialTitle || 'Faça parte da nossa quadra' }}
+        </p>
+        <p class="mx-auto mt-4 max-w-2xl leading-relaxed text-white/60">
+          {{ settings.socialSubtitle || 'Apoie o futsal local. Siga nossas redes para acompanhar os dribles em tempo real e os bastidores do ginásio.' }}
+        </p>
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-4">
+          <NuxtLink to="/resultados" class="bg-brand-accent px-6 py-3 text-xs font-bold uppercase tracking-widest text-brand-dark transition-colors hover:bg-white">
+            Ver tabela completa
+          </NuxtLink>
+          <NuxtLink to="/elenco" class="border border-white/20 px-6 py-3 text-xs font-bold uppercase tracking-widest text-white transition-colors hover:border-brand-accent hover:text-brand-accent">
+            Conhecer o elenco
+          </NuxtLink>
         </div>
-      </div>
-    </div>
-
-    <!-- Social Banner Section (só aparece se houver link cadastrado) -->
-    <section v-if="socialLinks.length > 0" class="social-banner">
-      <div class="social-container">
-        <div class="social-text">
-          <h2 class="social-title">{{ settings.socialTitle || 'FAÇA PARTE DA NOSSA QUADRA' }}</h2>
-          <p class="social-subtitle">
-            {{ settings.socialSubtitle || 'Apoie o futsal local. Siga nossas redes para acompanhar os dribles em tempo real e os bastidores do ginásio.' }}
-          </p>
-        </div>
-        <div class="social-buttons">
+        <div v-if="socialLinks.length > 0" class="mt-8 flex flex-wrap justify-center gap-x-8 gap-y-3 border-t border-white/10 pt-6">
           <a
             v-for="link in socialLinks"
             :key="link.key"
             :href="link.url"
             target="_blank"
             rel="noopener"
-            :class="['social-btn', `social-btn-${link.key}`]"
+            class="font-display text-2xl uppercase italic transition-colors hover:text-brand-accent"
           >
             {{ link.label }}
           </a>
         </div>
       </div>
     </section>
-
-    <!-- Tarja de Patrocinadores (só aparece se houver patrocinadores) -->
-    <section v-if="sponsors.length > 0" class="sponsors-strip">
-      <div class="sponsors-strip__header">
-        <span class="sponsors-strip__label">Patrocinadores</span>
-        <NuxtLink to="/patrocinadores" class="sponsors-strip__link">Ver todos →</NuxtLink>
-      </div>
-      <div class="sponsors-strip__track">
-        <NuxtLink
-          v-for="sponsor in sponsors"
-          :key="sponsor.id"
-          to="/patrocinadores"
-          class="sponsors-strip__item"
-          :title="sponsor.name"
-        >
-          <img
-            v-if="sponsor.logoUrl"
-            :src="sponsor.logoUrl"
-            :alt="sponsor.name"
-            class="sponsors-strip__logo"
-          />
-          <span v-else class="sponsors-strip__name">{{ sponsor.name }}</span>
-        </NuxtLink>
-      </div>
-    </section>
-
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, nextTick, onBeforeUnmount } from 'vue';
 import { useHead, useApi } from '#imports';
 import { useSiteSettings } from '~/composables/useSiteSettings';
 
@@ -217,28 +298,47 @@ useHead({
 const { request, apiBase } = useApi();
 const { settings, load: loadSettings } = useSiteSettings();
 
-// --- STATE VARIABLES ---
-
-const nextMatch = ref<{
-  opponent: string;
-  location: string;
-  date: string;
-  championship: string;
-} | null>(null);
-
+// --- STATE ---
+const nextMatch = ref<{ opponent: string; location: string; date: string; championship: string } | null>(null);
+const recentMatches = ref<any[]>([]);
 const teams = ref<any[]>([]);
-
+const players = ref<any[]>([]);
 const sponsors = ref<Array<{ id: number; name: string; logoUrl?: string | null }>>([]);
+const newsList = ref<Array<{ id: number | string; title: string; content: string; imageUrl: string; publishedAt: string }>>([]);
 
-const newsList = ref<Array<{
-  id: number | string;
-  title: string;
-  content: string;
-  imageUrl: string;
-  publishedAt: string;
-}>>([]);
+// --- Carrossel de patrocinadores (desliza quando não cabe; centraliza quando cabe) ---
+const sponsorsViewport = ref<HTMLElement | null>(null);
+const sponsorsTrack = ref<HTMLElement | null>(null);
+const sponsorsGroup = ref<HTMLElement | null>(null);
+const animateSponsors = ref(false);
+const SPONSORS_GAP = 24; // px, precisa bater com o gap do CSS
 
-// --- HELPER UTILS ---
+const updateSponsorsMarquee = () => {
+  const viewport = sponsorsViewport.value;
+  const group = sponsorsGroup.value;
+  if (!viewport || !group) return;
+  const groupWidth = group.scrollWidth;
+  const overflow = groupWidth > viewport.clientWidth + 1;
+  animateSponsors.value = overflow;
+  nextTick(() => {
+    const track = sponsorsTrack.value;
+    if (!track) return;
+    if (overflow) {
+      const shift = groupWidth + SPONSORS_GAP;
+      track.style.setProperty('--marquee-shift', `${shift}px`);
+      track.style.animationDuration = `${Math.max(12, shift / 40)}s`;
+    } else {
+      track.style.removeProperty('--marquee-shift');
+      track.style.removeProperty('animation-duration');
+    }
+  });
+};
+
+// --- HELPERS ---
+const initials = (name?: string) => {
+  if (!name) return '?';
+  return name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+};
 
 const formatMatchDate = (dateString: string) => {
   try {
@@ -246,37 +346,34 @@ const formatMatchDate = (dateString: string) => {
     const weekday = date.toLocaleDateString('pt-BR', { weekday: 'long' }).toUpperCase();
     const time = date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
     return `${weekday}, ${time}`;
-  } catch (e) {
-    return 'DOMINGO, 10:00';
+  } catch {
+    return '';
+  }
+};
+
+const formatShort = (dateString: string) => {
+  try {
+    return new Date(dateString).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+  } catch {
+    return '';
   }
 };
 
 const formatRelativeTime = (dateString: string) => {
   try {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffMs = now.getTime() - date.getTime();
+    const diffMs = Date.now() - new Date(dateString).getTime();
     const diffHrs = Math.floor(diffMs / (1000 * 60 * 60));
-    
-    if (diffHrs < 1) {
-      const diffMins = Math.floor(diffMs / (1000 * 60));
-      return `HÁ ${diffMins || 1} MINUTOS`;
-    } else if (diffHrs < 24) {
-      return `HÁ ${diffHrs} HORAS`;
-    } else {
-      const diffDays = Math.floor(diffHrs / 24);
-      return `HÁ ${diffDays} DIAS`;
-    }
-  } catch (e) {
-    return 'HÁ 2 HORAS';
+    if (diffHrs < 1) return `HÁ ${Math.max(1, Math.floor(diffMs / 60000))} MINUTOS`;
+    if (diffHrs < 24) return `HÁ ${diffHrs} HORAS`;
+    return `HÁ ${Math.floor(diffHrs / 24)} DIAS`;
+  } catch {
+    return '';
   }
 };
 
 const getImageUrl = (url: string | undefined | null) => {
   if (!url) return '';
-  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:')) {
-    return url;
-  }
+  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:')) return url;
   const base = apiBase.endsWith('/') ? apiBase.slice(0, -1) : apiBase;
   const path = url.startsWith('/') ? url : `/${url}`;
   return `${base}${path}`;
@@ -284,20 +381,57 @@ const getImageUrl = (url: string | undefined | null) => {
 
 const getTeamLogo = (teamName: string) => {
   if (!teamName) return '';
-  const team = teams.value.find(t => t.name.toLowerCase() === teamName.toLowerCase());
+  const team = teams.value.find((t) => t.name?.toLowerCase() === teamName.toLowerCase());
   return getImageUrl(team?.logoUrl);
 };
 
 const truncateText = (text: string, length: number) => {
   if (!text) return '';
-  const cleanText = text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-  if (cleanText.length <= length) return cleanText;
-  return cleanText.substring(0, length) + '...';
+  const clean = text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  return clean.length <= length ? clean : clean.substring(0, length) + '...';
 };
 
-// --- ACTION HANDLERS ---
+// Confrontos: rótulos e status
+const sideName = (m: any, side: 'home' | 'away') => {
+  const t = side === 'home' ? m.homeTeam : m.awayTeam;
+  if (t?.name) return t.name;
+  if (side === 'away') return m.opponent || 'Adversário';
+  return settings.value.clubName || 'La Resenha';
+};
+const hasScore = (m: any) => m.homeScore !== null && m.homeScore !== undefined && m.awayScore !== null && m.awayScore !== undefined;
+const matchStatus = (m: any) => (hasScore(m) ? 'Encerrado' : 'Agendado');
 
-// Botões de redes sociais montados a partir das configurações do admin
+// Escudo de cada lado (usa o logo do time; cai para logo por nome; senão iniciais)
+const teamCrest = (m: any, side: 'home' | 'away') => {
+  const t = side === 'home' ? m.homeTeam : m.awayTeam;
+  return getImageUrl(t?.logoUrl) || getTeamLogo(sideName(m, side));
+};
+
+// Resultado sob a ótica do clube -> cor do placar
+const clubResult = (m: any): 'win' | 'draw' | 'loss' | null => {
+  if (!hasScore(m)) return null;
+  let clubScore = m.homeScore, oppScore = m.awayScore;
+  if (m.awayTeam?.isOwnClub && !m.homeTeam?.isOwnClub) { clubScore = m.awayScore; oppScore = m.homeScore; }
+  if (clubScore > oppScore) return 'win';
+  if (clubScore < oppScore) return 'loss';
+  return 'draw';
+};
+const resultColorClass = (m: any) => {
+  const r = clubResult(m);
+  return r === 'win' ? 'text-emerald-600' : r === 'loss' ? 'text-brand-primary' : 'text-slate-500';
+};
+
+// Rótulo de posição (mesmo mapa do Elenco)
+const positionLabel = (pos?: string) => {
+  switch (pos) {
+    case 'GOALKEEPER': return 'Goleiro';
+    case 'DEFENDER': return 'Fixo';
+    case 'MIDFIELDER': return 'Ala';
+    case 'FORWARD': return 'Pivô';
+    default: return pos || '';
+  }
+};
+
 const socialLinks = computed(() => {
   const links: { key: string; label: string; url: string }[] = [];
   if (settings.value.instagramUrl) links.push({ key: 'instagram', label: 'Instagram', url: settings.value.instagramUrl });
@@ -308,7 +442,6 @@ const socialLinks = computed(() => {
   return links;
 });
 
-
 const handleVerLocalizacao = () => {
   if (nextMatch.value) {
     const query = encodeURIComponent(nextMatch.value.location);
@@ -316,780 +449,128 @@ const handleVerLocalizacao = () => {
   }
 };
 
-// --- DATA FETCHING (API INTEGRATION) ---
-
+// --- DATA FETCHING ---
 const loadApiData = async () => {
   try {
-    const apiTeams = await request<any>('/teams');
-    teams.value = Array.isArray(apiTeams) ? apiTeams : (apiTeams?.data || []);
-  } catch (error) {
-    console.warn('API /teams falhou ou indisponível.');
-  }
+    const res = await request<any>('/teams');
+    teams.value = Array.isArray(res) ? res : (res?.data || []);
+  } catch { console.warn('API /teams indisponível.'); }
 
   try {
-    // Pede ao servidor só os confrontos agendados do clube, já ordenados (próximos primeiro)
-    const matchesResponse = await request<any>('/matches?ownClub=true&status=upcoming');
-    const upcoming = Array.isArray(matchesResponse) ? matchesResponse : (matchesResponse?.data || []);
-    const future = upcoming[0];
-    if (future) {
-      nextMatch.value = {
-        opponent: future.awayTeam?.isOwnClub
-          ? (future.homeTeam?.name || future.opponent)
-          : (future.awayTeam?.name || future.opponent),
-        location: future.location,
-        date: future.date,
-        championship: future.championship?.name || future.championship || 'Amistoso Especial'
-      };
-    } else {
-      nextMatch.value = null;
-    }
-  } catch (error) {
-    console.warn('API /matches indisponível.');
-    nextMatch.value = null;
-  }
+    const res = await request<any>('/players');
+    const list = Array.isArray(res) ? res : (res?.data || []);
+    players.value = list.slice(0, 8);
+  } catch { console.warn('API /players indisponível.'); }
 
   try {
-    const newsResponse = await request<any>('/news');
-    const newsListFromApi = Array.isArray(newsResponse) ? newsResponse : (newsResponse?.data || []);
-    
-    if (newsListFromApi.length > 0) {
-      newsList.value = newsListFromApi.map((item: any) => ({
-        id: item.id,
-        title: item.title,
-        content: item.content,
-        imageUrl: item.imageUrl || '',
-        publishedAt: item.publishedAt || item.createdAt
-      })).slice(0, 3);
-    } else {
-      newsList.value = [];
-    }
-  } catch (error) {
-    console.warn('API /news indisponível.');
-    newsList.value = [];
-  }
+    const res = await request<any>('/matches?ownClub=true');
+    const list: any[] = Array.isArray(res) ? res : (res?.data || []);
+    const now = Date.now();
+    const byDateAsc = [...list].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+    const future = byDateAsc.find((m) => new Date(m.date).getTime() >= now && !hasScore(m));
+    nextMatch.value = future
+      ? {
+          opponent: future.awayTeam?.isOwnClub ? (future.homeTeam?.name || future.opponent) : (future.awayTeam?.name || future.opponent),
+          location: future.location,
+          date: future.date,
+          championship: future.championship?.name || future.championship || 'Amistoso',
+        }
+      : null;
+    recentMatches.value = [...list].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, 6);
+  } catch { console.warn('API /matches indisponível.'); }
 
   try {
-    const sponsorsResponse = await request<any>('/sponsors');
-    sponsors.value = Array.isArray(sponsorsResponse) ? sponsorsResponse : (sponsorsResponse?.data || []);
-  } catch (error) {
-    console.warn('API /sponsors indisponível.');
-    sponsors.value = [];
-  }
+    const res = await request<any>('/news');
+    const list = Array.isArray(res) ? res : (res?.data || []);
+    newsList.value = list.map((item: any) => ({
+      id: item.id,
+      title: item.title,
+      content: item.content || '',
+      imageUrl: item.imageUrl || '',
+      publishedAt: item.publishedAt || item.createdAt,
+    })).slice(0, 3);
+  } catch { console.warn('API /news indisponível.'); }
+
+  try {
+    const res = await request<any>('/sponsors');
+    sponsors.value = Array.isArray(res) ? res : (res?.data || []);
+  } catch { console.warn('API /sponsors indisponível.'); }
 };
 
 onMounted(async () => {
   loadSettings();
   await loadApiData();
+  await nextTick();
+  updateSponsorsMarquee();
+  window.addEventListener('resize', updateSponsorsMarquee);
+  window.addEventListener('load', updateSponsorsMarquee);
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', updateSponsorsMarquee);
+  window.removeEventListener('load', updateSponsorsMarquee);
 });
 </script>
 
 <style scoped>
-.landing-page {
-  display: flex;
-  flex-direction: column;
-  background-color: var(--color-background);
-  color: var(--color-on-background);
-}
-
-/* ==========================================
-   HERO SECTION
-   ========================================== */
-.hero-section {
-  position: relative;
-  height: 480px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* Carrossel de patrocinadores — mecânica de marquee (não expressável só com utilities) */
+.sponsors-viewport {
+  width: 100%;
   overflow: hidden;
-  border-bottom: 4px solid var(--color-asphalt);
 }
-
-@media (min-width: 768px) {
-  .hero-section {
-    height: 819px;
-  }
-}
-
-.hero-bg-wrapper {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-}
-
-.hero-image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* ==========================================
-   MAIN CONTENT GRID
-   ========================================== */
-.main-grid {
-  max-width: var(--max-width);
-  margin: 0 auto;
-  padding: 48px var(--space-margin-mobile);
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 32px;
-  width: 100%;
-}
-
-@media (min-width: 1024px) {
-  .main-grid {
-    grid-template-columns: repeat(12, 1fr);
-    padding: 48px var(--space-margin-desktop);
-    gap: 32px;
-  }
-  .side-column {
-    grid-column: span 4;
-  }
-  .news-column {
-    grid-column: span 8;
-  }
-}
-
-.sticky-widget {
-  position: sticky;
-  top: 112px; /* Header is 80px, so 80 + 32 = 112px */
-}
-
-.column-title {
-  font-family: 'Oswald', sans-serif;
-  font-size: 2rem; /* headline-lg = 32px */
-  font-weight: 700;
-  text-transform: uppercase;
-  margin-bottom: 24px;
-  color: var(--color-primary);
+.sponsors-track {
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center; /* centraliza quando os logos cabem */
+  gap: 24px;
 }
-
-/* ==========================================
-   NEXT MATCH CARD
-   ========================================== */
-.next-match-card {
-  background-color: var(--color-tertiary);
-  color: var(--color-asphalt);
-  padding: 24px;
-  border: 4px solid var(--color-asphalt);
-  box-shadow: 8px 8px 0px 0px var(--color-primary);
-  border-radius: var(--radius-lg);
-}
-
-.match-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 24px;
-}
-
-.match-date-badge {
-  font-family: 'Barlow Condensed', sans-serif;
-  font-size: 1rem; /* font-label-lg = 16px */
-  font-weight: 700;
-  background-color: var(--color-asphalt);
-  color: var(--color-tertiary);
-  padding: 4px 8px;
-}
-
-.match-type {
-  font-family: 'Barlow Condensed', sans-serif;
-  font-size: 1rem;
-  font-weight: 600;
-  text-transform: uppercase;
-}
-
-.match-vs-row {
+.sponsors-group {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 32px;
+  gap: 24px;
+  flex-shrink: 0;
 }
-
-.team-box {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  flex: 1;
-  text-align: center;
+.sponsors-track--animated {
+  justify-content: flex-start;
+  width: max-content;
+  animation: sponsors-scroll linear infinite;
 }
-
-.team-icon-wrapper {
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  margin-bottom: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid var(--color-asphalt);
+.sponsors-track--animated:hover {
+  animation-play-state: paused;
 }
-
-.team-logo-img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  border-radius: 50%;
-  background-color: var(--color-surface-container-highest);
-  padding: 4px;
+@keyframes sponsors-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-1 * var(--marquee-shift, 0px))); }
 }
-
-.team-icon-wrapper.team-home {
-  background-color: var(--color-asphalt);
-  border-color: var(--color-goal-white);
-}
-
-.team-icon-wrapper.team-home .material-symbols-outlined {
-  color: var(--color-goal-white);
-  font-size: 36px;
-}
-
-.team-icon-wrapper.team-away {
-  background-color: var(--color-surface-variant);
-  border-color: var(--color-asphalt);
-}
-
-.team-icon-wrapper.team-away .material-symbols-outlined {
-  color: var(--color-asphalt);
-  font-size: 36px;
-}
-
-.team-title {
-  font-family: 'Oswald', sans-serif;
-  font-size: 1.5rem; /* headline-md = 24px */
-  font-weight: 600;
-  text-transform: uppercase;
-  line-height: 1.2;
-}
-
-.vs-divider {
-  font-family: 'Oswald', sans-serif;
-  font-size: 3rem; /* headline-xl = 48px */
-  font-weight: 700;
-  font-style: italic;
-  color: var(--color-primary-container);
-}
-
-.match-location-row {
-  border-top: 2px solid var(--color-asphalt);
-  padding-top: 16px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.location-text {
-  font-family: 'Public Sans', sans-serif;
-  font-size: 1rem;
-  font-weight: 700;
-  text-transform: uppercase;
-}
-
-.location-btn {
-  width: 100%;
-  margin-top: 24px;
-  background-color: var(--color-asphalt);
-  color: var(--color-tertiary);
-  font-family: 'Oswald', sans-serif;
-  font-size: 1.5rem; /* headline-md = 24px */
-  font-weight: 600;
-  text-transform: uppercase;
-  padding: 12px 0;
-  border: 2px solid var(--color-asphalt);
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.location-btn:hover {
-  background-color: var(--color-surface-container-highest);
-}
-
-.location-btn:active {
-  transform: translate(2px, 2px);
-}
-
-/* ==========================================
-   NEWS SECTION
-   ========================================== */
-.news-list-container {
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
-}
-
-.news-large-card {
-  background-color: var(--color-surface-container-low);
-  border: 4px solid var(--color-outline-variant);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  transition: all 0.15s ease;
-}
-
-@media (min-width: 768px) {
-  .news-large-card {
-    flex-direction: row;
-  }
-}
-
-.news-large-card:hover {
-  border-color: var(--color-tertiary);
-}
-
-.news-large-image-wrapper {
-  height: 240px;
-  overflow: hidden;
-  position: relative;
-}
-
-@media (min-width: 768px) {
-  .news-large-image-wrapper {
-    width: 33.33%;
-    height: auto;
-  }
-}
-
-.news-large-image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.5s ease;
-}
-
-.news-large-card:hover .news-large-image {
-  transform: scale(1.1);
-}
-
-.news-large-content {
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  flex: 1;
-}
-
-.news-meta {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 8px;
-  align-items: center;
-}
-
-.news-category-badge {
-  background-color: var(--color-secondary);
-  color: var(--color-on-secondary);
-  padding: 2px 8px;
-  font-family: 'Barlow Condensed', sans-serif;
-  font-size: 1rem;
-  font-weight: 600;
-  text-transform: uppercase;
-}
-
-.news-time {
-  color: var(--color-on-surface-variant);
-  font-family: 'Barlow Condensed', sans-serif;
-  font-size: 1rem;
-  font-weight: 600;
-  text-transform: uppercase;
-}
-
-.news-large-title {
-  font-family: 'Oswald', sans-serif;
-  font-size: 1.5rem; /* headline-md = 24px */
-  font-weight: 600;
-  text-transform: uppercase;
-  margin-bottom: 8px;
-  transition: color 0.15s ease;
-  color: var(--color-goal-white);
-}
-
-.news-large-card:hover .news-large-title {
-  color: var(--color-tertiary);
-}
-
-.news-large-excerpt {
-  color: var(--color-on-surface-variant);
-  font-size: 1rem;
-  line-height: 1.5;
-  margin-bottom: 16px;
-}
-
-.news-readmore-link {
-  font-family: 'Oswald', sans-serif;
-  font-size: 1.5rem;
-  color: var(--color-tertiary);
-  text-transform: uppercase;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 16px;
-  transition: transform 0.15s ease;
-}
-
-.news-readmore-link:hover {
-  transform: translateX(4px);
-}
-
-/* News Small Cards Subgrid */
-.news-subgrid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 32px;
-}
-
-@media (min-width: 768px) {
-  .news-subgrid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-.news-small-card {
-  background-color: var(--color-surface-container-low);
-  border: 4px solid var(--color-outline-variant);
-  transition: all 0.15s ease;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  text-decoration: none;
-}
-
-.news-small-card:hover {
-  border-color: var(--color-tertiary);
-}
-
-.news-small-image-wrapper {
-  height: 192px;
-  overflow: hidden;
-  position: relative;
-}
-
-.news-small-image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.5s ease;
-}
-
-.news-small-card:hover .news-small-image {
-  transform: scale(1.1);
-}
-
-.news-small-content {
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-}
-
-.news-small-category-badge {
-  background-color: var(--color-primary);
-  color: var(--color-on-primary);
-  padding: 2px 8px;
-  font-family: 'Barlow Condensed', sans-serif;
-  font-size: 1rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  margin-bottom: 8px;
-  display: inline-block;
-  align-self: flex-start;
-}
-
-.news-small-category-badge.badge-history {
-  background-color: var(--color-tertiary);
-  color: var(--color-on-tertiary);
-}
-
-.news-small-title {
-  font-family: 'Oswald', sans-serif;
-  font-size: 1.5rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  margin-bottom: 8px;
-  transition: color 0.15s ease;
-  color: var(--color-goal-white);
-}
-
-.news-small-card:hover .news-small-title {
-  color: var(--color-tertiary);
-}
-
-.news-small-excerpt {
-  color: var(--color-on-surface-variant);
-  font-size: 1rem;
-  line-height: 1.5;
-}
-
-/* ==========================================
-   SOCIAL BANNER
-   ========================================== */
-.social-banner {
-  background-color: var(--color-primary-container);
-  border-top: 4px solid var(--color-asphalt);
-  border-bottom: 4px solid var(--color-asphalt);
-  padding: 64px var(--space-margin-mobile);
-  width: 100%;
-}
-
-.social-container {
-  max-width: var(--max-width);
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: center;
-  gap: 32px;
-}
-
-@media (min-width: 1024px) {
-  .social-container {
-    flex-direction: row;
-    padding: 0 var(--space-margin-desktop);
-  }
-}
-
-.social-text {
-  max-width: 600px;
-  text-align: center;
-}
-
-@media (min-width: 1024px) {
-  .social-text {
-    text-align: left;
-  }
-}
-
-.social-title {
-  font-family: 'Oswald', sans-serif;
-  font-size: 2.25rem; /* headline-xl = 48px, 36px on mobile */
-  font-weight: 700;
-  color: var(--color-secondary);
-  text-transform: uppercase;
-  line-height: 1.1;
-  margin-bottom: 16px;
-}
-
-@media (min-width: 768px) {
-  .social-title {
-    font-size: 3rem; /* 48px */
-  }
-}
-
-.social-subtitle {
-  color: var(--color-on-primary-container);
-  font-size: 1.125rem; /* body-lg = 18px */
-  font-weight: 700;
-  line-height: 1.6;
-}
-
-.social-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-}
-
-.social-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px 32px;
-  border: 4px solid var(--color-asphalt);
-  font-family: 'Oswald', sans-serif;
-  font-size: 1.5rem; /* headline-md = 24px */
-  font-weight: 600;
-  text-transform: uppercase;
-  text-decoration: none;
-  cursor: pointer;
-  box-shadow: 4px 4px 0px 0px rgba(0, 0, 0, 1);
-  transition: all 0.15s cubic-bezier(0.165, 0.84, 0.44, 1);
-}
-
-.social-btn-instagram {
-  background-color: var(--color-tertiary);
-  color: var(--color-asphalt);
-}
-
-.social-btn-whatsapp {
-  background-color: var(--color-secondary);
-  color: var(--color-asphalt);
-}
-
-.social-btn-youtube {
-  background-color: var(--color-goal-white);
-  color: var(--color-asphalt);
-}
-
-.social-btn-facebook {
-  background-color: var(--color-primary);
-  color: var(--color-asphalt);
-}
-
-.social-btn:hover {
-  box-shadow: none;
-  transform: translate(4px, 4px);
-}
-
-/* ==========================================
-   TARJA DE PATROCINADORES
-   ========================================== */
-.sponsors-strip {
-  width: 100%;
-  padding: 32px var(--space-margin-mobile);
-  background-color: var(--color-surface-container-lowest);
-  border-top: 4px solid var(--color-outline-variant);
-  border-bottom: 4px solid var(--color-outline-variant);
-}
-
-@media (min-width: 768px) {
-  .sponsors-strip {
-    padding: 32px var(--space-margin-desktop);
-  }
-}
-
-.sponsors-strip__header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 20px;
-}
-
-.sponsors-strip__label {
-  font-family: 'Oswald', sans-serif;
-  font-size: 1.25rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--color-on-surface-variant);
-}
-
-.sponsors-strip__link {
-  font-family: 'Barlow Condensed', sans-serif;
-  font-size: 0.95rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  color: var(--color-primary);
-  text-decoration: none;
-}
-
-.sponsors-strip__link:hover {
-  text-decoration: underline;
-}
-
-.sponsors-strip__track {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 20px;
-}
-
-.sponsors-strip__item {
+.sponsors-item {
   display: flex;
   align-items: center;
   justify-content: center;
   height: 80px;
-  min-width: 120px;
-  padding: 12px 20px;
-  background-color: #fff;
-  border: 3px solid var(--color-asphalt);
-  border-radius: var(--radius-sm);
-  box-shadow: 3px 3px 0px rgba(0, 0, 0, 1);
-  text-decoration: none;
-  transition: all 0.12s ease;
+  min-width: 150px;
+  padding: 12px 24px;
+  background: #fff;
+  border: 1px solid rgb(226 232 240);
+  border-radius: 0.75rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
-
-.sponsors-strip__item:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 5px 5px 0px rgba(0, 0, 0, 1);
+.sponsors-item:hover {
+  border-color: rgb(203 213 225);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.06);
 }
-
-.sponsors-strip__logo {
-  max-height: 56px;
-  max-width: 160px;
+.sponsors-logo {
+  max-height: 52px;
+  max-width: 150px;
   object-fit: contain;
 }
-
-.sponsors-strip__name {
-  font-family: 'Oswald', sans-serif;
+.sponsors-name {
+  font-family: var(--font-display), sans-serif;
   font-size: 1.1rem;
-  font-weight: 700;
   text-transform: uppercase;
-  color: var(--color-asphalt);
+  color: #334155;
 }
-
-/* ==========================================
-   EMPTY STATES
-   ========================================== */
-.no-match-card {
-  background-color: var(--color-surface-container-low);
-  color: var(--color-on-surface-variant);
-  padding: 32px 24px;
-  border: 4px solid var(--color-outline-variant);
-  box-shadow: 8px 8px 0px 0px var(--color-primary-container);
-  border-radius: var(--radius-lg);
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-
-.no-match-icon {
-  font-size: 48px;
-  color: var(--color-tertiary);
-  margin-bottom: 12px;
-}
-
-.no-match-title {
-  font-family: 'Oswald', sans-serif;
-  font-size: 1.5rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  color: var(--color-goal-white);
-  margin-bottom: 8px;
-}
-
-.no-match-desc {
-  font-family: 'Public Sans', sans-serif;
-  font-size: 0.875rem;
-  line-height: 1.4;
-}
-
-.no-news-card {
-  background-color: var(--color-surface-container-low);
-  color: var(--color-on-surface-variant);
-  padding: 48px 32px;
-  border: 4px solid var(--color-outline-variant);
-  border-radius: var(--radius-lg);
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-
-.no-news-icon {
-  font-size: 64px;
-  color: var(--color-primary);
-  margin-bottom: 16px;
-}
-
-.no-news-title {
-  font-family: 'Oswald', sans-serif;
-  font-size: 2rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  color: var(--color-goal-white);
-  margin-bottom: 8px;
-}
-
-.no-news-desc {
-  font-family: 'Public Sans', sans-serif;
-  font-size: 1rem;
-  max-width: 480px;
-  line-height: 1.5;
+@media (prefers-reduced-motion: reduce) {
+  .sponsors-viewport { overflow-x: auto; }
+  .sponsors-track--animated { animation: none; width: auto; justify-content: flex-start; }
 }
 </style>

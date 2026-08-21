@@ -1,48 +1,54 @@
 <template>
-  <footer class="app-footer">
-    <div class="footer-brand">{{ settings.clubName }}</div>
-
-    <!-- Redes sociais (ícones aparecem só quando configurados) -->
-    <div v-if="socialLinks.length > 0" class="footer-social">
-      <a
-        v-for="link in socialLinks"
-        :key="link.key"
-        :href="link.url"
-        target="_blank"
-        rel="noopener"
-        class="footer-social-link"
-        :title="link.label"
-        :aria-label="link.label"
-      >
-        <svg class="footer-social-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path :d="SOCIAL_ICONS[link.key]" />
-        </svg>
-      </a>
-    </div>
-
-    <div class="footer-links">
-      <NuxtLink :to="isAuthenticated ? '/admin' : '/admin/login'" class="footer-link">
-        {{ isAuthenticated ? 'Painel' : 'Admin' }}
+  <footer class="bg-brand-dark text-white">
+    <div class="mx-auto flex max-w-7xl flex-col items-center gap-8 px-6 py-12 md:flex-row md:justify-between">
+      <!-- Wordmark -->
+      <NuxtLink to="/" class="font-display text-2xl uppercase italic tracking-wide">
+        {{ settings.clubName }}
       </NuxtLink>
+
+      <!-- Redes sociais (só quando configuradas) -->
+      <div v-if="socialLinks.length > 0" class="flex items-center gap-3">
+        <a
+          v-for="link in socialLinks"
+          :key="link.key"
+          :href="link.url"
+          target="_blank"
+          rel="noopener"
+          :title="link.label"
+          :aria-label="link.label"
+          class="flex size-10 items-center justify-center rounded-full text-white/70 ring-1 ring-white/15 transition-colors hover:text-brand-accent hover:ring-brand-accent"
+        >
+          <svg class="size-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path :d="SOCIAL_ICONS[link.key]" />
+          </svg>
+        </a>
+      </div>
+
+      <!-- Copyright -->
+      <div class="text-xs uppercase tracking-widest text-white/40">
+        © {{ currentYear }} {{ settings.clubName }}
+      </div>
     </div>
-    <div class="footer-copyright">
-      © {{ currentYear }} {{ settings.clubName }}
+
+    <!-- Barra inferior: créditos do dev + admin discreto -->
+    <div class="border-t border-white/10">
+      <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-6 py-4 text-xs text-white/40 md:flex-row">
+        <span>
+          Desenvolvido por
+          <a href="https://github.com/ronaldophc" target="_blank" rel="noopener" class="text-white/60 transition-colors hover:text-brand-accent">
+            Ronaldo P H Campos
+          </a>
+        </span>
+        <div class="flex items-center gap-4 uppercase tracking-widest">
+          <a href="https://github.com/ronaldophc" target="_blank" rel="noopener" class="transition-colors hover:text-brand-accent">GitHub</a>
+          <a href="https://www.linkedin.com/in/ronaldophc" target="_blank" rel="noopener" class="transition-colors hover:text-brand-accent">LinkedIn</a>
+          <NuxtLink :to="isAuthenticated ? '/admin' : '/admin/login'" class="transition-colors hover:text-brand-accent">
+            {{ isAuthenticated ? 'Painel' : 'Admin' }}
+          </NuxtLink>
+        </div>
+      </div>
     </div>
   </footer>
-
-  <!-- Sub-footer: créditos do desenvolvedor -->
-  <div class="dev-footer">
-    <span class="dev-footer-text">
-      Desenvolvido por
-      <a href="https://github.com/ronaldophc" target="_blank" rel="noopener" class="dev-footer-link">
-        Ronaldo P H Campos
-      </a>
-    </span>
-    <div class="dev-footer-links">
-      <a href="https://github.com/ronaldophc" target="_blank" rel="noopener" class="dev-footer-link">GitHub</a>
-      <a href="https://www.linkedin.com/in/ronaldophc" target="_blank" rel="noopener" class="dev-footer-link">LinkedIn</a>
-    </div>
-  </div>
 </template>
 
 <script setup lang="ts">
@@ -76,148 +82,3 @@ onMounted(() => {
   loadSettings();
 });
 </script>
-
-<style scoped>
-.app-footer {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px; /* gap-4 = 16px */
-  padding: 48px var(--space-margin-mobile); /* py-12 = 48px */
-  background-color: var(--color-surface-container-lowest);
-  border-top: 4px solid var(--color-outline-variant);
-  margin-top: auto;
-}
-
-@media (min-width: 768px) {
-  .app-footer {
-    padding: 48px var(--space-margin-desktop);
-  }
-}
-
-.footer-brand {
-  font-family: 'Oswald', sans-serif;
-  font-size: 1.5rem; /* text-headline-md = 24px */
-  font-weight: 800;
-  font-style: italic;
-  text-transform: uppercase;
-  color: var(--color-goal-white);
-  letter-spacing: -0.05em; /* tracking-tighter */
-  margin-bottom: 16px; /* mb-4 = 16px */
-}
-
-.footer-social {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-}
-
-.footer-social-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 42px;
-  height: 42px;
-  color: var(--color-goal-white);
-  border: 2px solid var(--color-outline-variant);
-  border-radius: var(--radius-sm);
-  box-shadow: 2px 2px 0px rgba(0, 0, 0, 1);
-  transition: all 0.1s ease;
-}
-
-.footer-social-link:hover {
-  color: var(--color-tertiary);
-  border-color: var(--color-tertiary);
-  transform: translate(-1px, -1px);
-  box-shadow: 3px 3px 0px rgba(0, 0, 0, 1);
-}
-
-.footer-social-icon {
-  width: 20px;
-  height: 20px;
-}
-
-.footer-links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 32px; /* gap-8 = 32px */
-  margin-bottom: 32px; /* mb-8 = 32px */
-}
-
-.footer-link {
-  color: var(--color-on-surface-variant);
-  font-family: 'Barlow Condensed', sans-serif;
-  font-size: 0.85rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  text-decoration: none;
-  opacity: 0.45;
-  transition: all 0.15s ease;
-}
-
-.footer-link:hover {
-  opacity: 1;
-  color: var(--color-goal-white);
-  text-decoration: underline;
-}
-
-.footer-copyright {
-  font-family: 'Public Sans', sans-serif;
-  font-size: 1rem; /* font-body-md = 16px */
-  color: var(--color-goal-white);
-  opacity: 0.6;
-  text-align: center;
-}
-
-/* ==========================================
-   SUB-FOOTER DO DESENVOLVEDOR
-   ========================================== */
-.dev-footer {
-  width: 100%;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 8px 24px;
-  padding: 14px var(--space-margin-mobile);
-  background-color: var(--color-asphalt);
-  border-top: 2px solid var(--color-outline-variant);
-}
-
-@media (min-width: 768px) {
-  .dev-footer {
-    padding: 14px var(--space-margin-desktop);
-  }
-}
-
-.dev-footer-text {
-  font-family: 'Public Sans', sans-serif;
-  font-size: 0.85rem;
-  color: var(--color-on-surface-variant);
-  opacity: 0.75;
-}
-
-.dev-footer-links {
-  display: flex;
-  gap: 16px;
-}
-
-.dev-footer-link {
-  font-family: 'Barlow Condensed', sans-serif;
-  font-size: 0.85rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: var(--color-on-surface-variant);
-  text-decoration: none;
-  transition: color 0.15s ease;
-}
-
-.dev-footer-link:hover {
-  color: var(--color-tertiary);
-}
-
-</style>

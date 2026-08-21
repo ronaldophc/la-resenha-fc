@@ -13,9 +13,11 @@
     "postinstall": "node copy-tinymce-assets.js"
   },
   "dependencies": {
+    "@tailwindcss/vite": "^4.3.3",
     "@tinymce/tinymce-vue": "^6.3.0",
     "@vercel/analytics": "^2.0.1",
     "nuxt": "^4.4.2",
+    "tailwindcss": "^4.3.3",
     "tinymce": "^6.8.3",
     "vue": "^3.5.32",
     "vue-router": "^5.0.4"
