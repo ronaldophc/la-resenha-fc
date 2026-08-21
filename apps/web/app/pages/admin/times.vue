@@ -20,7 +20,7 @@
                 v-model="form.name" 
                 type="text" 
                 id="name" 
-                placeholder="Ex: La Resenha FC" 
+                placeholder="Ex: Nome do time" 
                 required
                 class="form-input"
               />
@@ -110,7 +110,7 @@ definePageMeta({
 });
 
 useHead({
-  title: 'Gerenciar Times - La Resenha FC',
+  title: 'Gerenciar Times',
 });
 
 interface Team {

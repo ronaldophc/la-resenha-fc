@@ -288,15 +288,24 @@ import { ref, computed, onMounted, nextTick, onBeforeUnmount } from 'vue';
 import { useHead, useApi } from '#imports';
 import { useSiteSettings } from '~/composables/useSiteSettings';
 
+// Configurações do clube: precisam existir ANTES do useHead, que avalia os
+// getters de title/description durante o setup.
+const { settings, load: loadSettings } = useSiteSettings();
+
 useHead({
-  title: 'La Resenha FC - Várzea Raiz',
+  // A home usa o nome do clube como título, então ignora o titleTemplate global
+  titleTemplate: '%s',
+  title: () => settings.value.clubName,
   meta: [
-    { name: 'description', content: 'O Futsal de Raiz mais tradicional da região. Acompanhe nossos confrontos, elenco de jogadores e notícias do La Resenha FC.' }
+    {
+      name: 'description',
+      content: () =>
+        `O Futsal de Raiz mais tradicional da região. Acompanhe nossos confrontos, elenco de jogadores e notícias do ${settings.value.clubName}.`
+    }
   ]
 });
 
 const { request, apiBase } = useApi();
-const { settings, load: loadSettings } = useSiteSettings();
 
 // --- STATE ---
 const nextMatch = ref<{ opponent: string; location: string; date: string; championship: string } | null>(null);
@@ -396,7 +405,7 @@ const sideName = (m: any, side: 'home' | 'away') => {
   const t = side === 'home' ? m.homeTeam : m.awayTeam;
   if (t?.name) return t.name;
   if (side === 'away') return m.opponent || 'Adversário';
-  return settings.value.clubName || 'La Resenha';
+  return settings.value.clubName;
 };
 const hasScore = (m: any) => m.homeScore !== null && m.homeScore !== undefined && m.awayScore !== null && m.awayScore !== undefined;
 const matchStatus = (m: any) => (hasScore(m) ? 'Encerrado' : 'Agendado');

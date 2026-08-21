@@ -60,7 +60,7 @@ export class MatchesService {
   /**
    * Lista partidas já filtradas no servidor. Os filtros são combináveis:
    * - championshipId: só partidas do campeonato
-   * - ownClub=true: só partidas que envolvem o clube da casa (La Resenha)
+   * - ownClub=true: só partidas que envolvem o clube dono do site
    * - status: 'upcoming' (agendadas, sem placar) | 'completed' (com placar)
    */
   async findAll(filters: {
@@ -239,7 +239,7 @@ export class MatchesService {
   }
 
   /**
-   * Campo textual legado (perspectiva do La Resenha) usado pelo site público
+   * Campo textual legado (perspectiva do clube dono do site) usado pelo site público
    * durante a transição: nome do time que NÃO é o clube da casa.
    */
   private async deriveOpponent(

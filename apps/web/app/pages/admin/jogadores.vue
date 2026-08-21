@@ -3,7 +3,7 @@
     <div class="page-header">
       <div>
         <h1>Gerenciar Elenco</h1>
-        <p class="page-subtitle">Adicione, edite ou remova atletas do La Resenha FC.</p>
+        <p class="page-subtitle">Adicione, edite ou remova atletas do {{ settings.clubName }}.</p>
       </div>
       <VButton @click="openForm" variant="primary" class="new-player-btn">
         Novo Jogador 🏃
@@ -131,6 +131,7 @@ import { ref, onMounted } from 'vue';
 import { useHead, definePageMeta } from '#imports';
 import { useApi } from '~/composables/useApi';
 import { useFeedback } from '~/composables/useFeedback';
+import { useSiteSettings } from '~/composables/useSiteSettings';
 import VCard from '~/components/ui/VCard.vue';
 import VButton from '~/components/ui/VButton.vue';
 import VModal from '~/components/ui/VModal.vue';
@@ -142,7 +143,7 @@ definePageMeta({
 });
 
 useHead({
-  title: 'Gerenciar Elenco - La Resenha FC',
+  title: 'Gerenciar Elenco',
 });
 
 interface Player {
@@ -154,6 +155,7 @@ interface Player {
 }
 
 const { request } = useApi();
+const { settings, load: loadSettings } = useSiteSettings();
 
 const players = ref<Player[]>([]);
 const loading = ref(true);
@@ -289,6 +291,7 @@ const confirmDelete = async (player: Player) => {
 };
 
 onMounted(() => {
+  loadSettings();
   loadPlayers();
 });
 </script>

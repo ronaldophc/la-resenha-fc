@@ -226,7 +226,7 @@
               <tr
                 v-for="standing in g.rows"
                 :key="standing.id"
-                :class="{ 'highlight-row': standing.team?.name.toLowerCase().includes('resenha') }"
+                :class="{ 'highlight-row': standing.team?.isOwnClub === true }"
               >
                 <td class="pos-cell text-center font-bold">
                   <span class="pos-num">{{ standing.position }}º</span>
@@ -417,7 +417,7 @@ definePageMeta({
 });
 
 useHead({
-  title: 'Detalhes do Campeonato - La Resenha FC',
+  title: 'Detalhes do Campeonato',
 });
 
 interface Team {

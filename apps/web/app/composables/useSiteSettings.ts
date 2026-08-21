@@ -13,7 +13,9 @@ export interface SiteSettings {
   facebookUrl?: string | null;
 }
 
-const DEFAULTS: SiteSettings = { clubName: 'La Resenha FC' };
+// Sem nome de clube algum no código: é apenas o rótulo exibido enquanto
+// /settings não responde (ou se a API estiver fora).
+const DEFAULTS: SiteSettings = { clubName: 'Clube' };
 
 /**
  * Configurações gerais do site/clube (nome, logo, links...), compartilhadas

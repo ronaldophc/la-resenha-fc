@@ -74,7 +74,7 @@ definePageMeta({
 });
 
 useHead({
-  title: 'Entrar - Painel La Resenha FC',
+  title: 'Entrar no Painel',
 });
 
 const { login } = useAuth();

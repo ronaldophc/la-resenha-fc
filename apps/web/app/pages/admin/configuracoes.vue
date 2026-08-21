@@ -24,7 +24,7 @@
               id="clubName"
               required
               maxlength="80"
-              placeholder="Ex: La Resenha FC"
+              placeholder="Ex: Nome do clube"
               class="form-input"
             />
             <p class="form-help">Usado no site inteiro e também no time da tabela de classificação.</p>
@@ -115,7 +115,7 @@ definePageMeta({
 });
 
 useHead({
-  title: 'Configurações Gerais - La Resenha FC',
+  title: 'Configurações Gerais',
 });
 
 const { request } = useApi();

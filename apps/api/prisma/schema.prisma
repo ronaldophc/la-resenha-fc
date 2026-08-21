@@ -86,7 +86,7 @@ model Team {
   id          Int        @id @default(autoincrement())
   name        String     @unique
   logoUrl     String?    @map("logo_url")
-  // Identifica o time da casa (La Resenha) para o site público
+  // Identifica o clube dono do site (usado pelo site público)
   isOwnClub   Boolean    @default(false) @map("is_own_club")
   createdAt   DateTime   @default(now()) @map("created_at")
   updatedAt   DateTime   @updatedAt @map("updated_at")
@@ -102,7 +102,7 @@ model Team {
 model Match {
   id             Int           @id @default(autoincrement())
   date           DateTime
-  // Legado: nome textual do adversário (perspectiva do La Resenha).
+  // Legado: nome textual do adversário (perspectiva do clube dono do site).
   // Mantido preenchido para compatibilidade com o site público durante a transição.
   opponent       String
   location       String
