@@ -141,7 +141,7 @@
         <div class="champ-card-header">
           <div class="champ-logo-wrapper">
             <img 
-              :src="champ.logoUrl || PLACEHOLDER_CHAMP"
+              :src="imgLogo(champ.logoUrl, 96) || PLACEHOLDER_CHAMP"
               :alt="champ.name"
               class="champ-logo"
               @error="onImageError($event, PLACEHOLDER_CHAMP)"
@@ -173,6 +173,7 @@ import { ref, computed, onMounted } from 'vue';
 import { useHead, definePageMeta, navigateTo } from '#imports';
 import { useApi } from '~/composables/useApi';
 import { useFeedback } from '~/composables/useFeedback';
+import { imgLogo } from '~/utils/cloudinary';
 import { onImageError, PLACEHOLDER_CHAMP } from '~/utils/placeholders';
 import VCard from '~/components/ui/VCard.vue';
 import VButton from '~/components/ui/VButton.vue';

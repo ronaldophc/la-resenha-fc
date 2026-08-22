@@ -28,7 +28,7 @@
           <div class="flex h-28 w-full items-center justify-center">
             <img
               v-if="sponsor.logoUrl"
-              :src="sponsor.logoUrl"
+              :src="imgSponsor(sponsor.logoUrl)"
               :alt="sponsor.name"
               class="max-h-24 max-w-full object-contain transition-transform duration-300 group-hover:scale-110"
             />
@@ -82,6 +82,7 @@
 import { ref, computed, onMounted } from 'vue';
 import { useHead, useApi } from '#imports';
 import { useSiteSettings } from '~/composables/useSiteSettings';
+import { imgSponsor } from '~/utils/cloudinary';
 import { SOCIAL_ICONS, buildSocialLinks } from '~/utils/socialLinks';
 
 useHead({

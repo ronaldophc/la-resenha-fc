@@ -2,7 +2,7 @@
   <Transition name="loading-fade">
     <div v-if="visible" class="loading-overlay" role="status" aria-label="Carregando">
       <div class="loading-box">
-        <img v-if="settings.logoUrl" :src="settings.logoUrl" :alt="settings.clubName" class="loading-logo" />
+        <img v-if="settings.logoUrl" :src="imgLogo(settings.logoUrl, 160)" :alt="settings.clubName" class="loading-logo" />
         <span v-else class="loading-ball">⚽</span>
         <span class="loading-text">Carregando...</span>
       </div>
@@ -14,6 +14,7 @@
 import { ref, watch, onBeforeUnmount } from 'vue';
 import { useApiPending } from '~/composables/useApi';
 import { useSiteSettings } from '~/composables/useSiteSettings';
+import { imgLogo } from '~/utils/cloudinary';
 
 const pending = useApiPending();
 const { settings } = useSiteSettings();

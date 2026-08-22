@@ -66,7 +66,7 @@
             <tr v-for="team in teams" :key="team.id">
               <td class="logo-cell">
                 <img 
-                  :src="team.logoUrl || PLACEHOLDER_TEAM"
+                  :src="imgLogo(team.logoUrl, 96) || PLACEHOLDER_TEAM"
                   :alt="team.name"
                   class="team-logo"
                   @error="onImageError($event, PLACEHOLDER_TEAM)"
@@ -98,6 +98,7 @@ import { ref, onMounted } from 'vue';
 import { useHead, definePageMeta } from '#imports';
 import { useApi } from '~/composables/useApi';
 import { useFeedback } from '~/composables/useFeedback';
+import { imgLogo } from '~/utils/cloudinary';
 import { onImageError, PLACEHOLDER_TEAM } from '~/utils/placeholders';
 import VCard from '~/components/ui/VCard.vue';
 import VButton from '~/components/ui/VButton.vue';

@@ -1,14 +1,11 @@
 <template>
   <main class="bg-background text-foreground">
-    <div class="mx-auto max-w-7xl px-6 py-10">
+    <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6">
       <!-- Cabeçalho -->
       <header class="mb-8">
         <p class="mb-3 text-base font-bold uppercase tracking-widest text-brand-primary md:text-lg">Competições</p>
         <h1 class="font-display text-5xl uppercase italic leading-none md:text-7xl">Campeonatos</h1>
         <div class="mt-4 h-1 w-16 bg-brand-accent"></div>
-        <p class="mt-5 max-w-2xl text-sm leading-relaxed text-slate-600">
-          Acompanhe as batalhas na quadra, a classificação e a jornada rumo ao topo da liga.
-        </p>
 
         <!-- Seletor de competição (busca sob demanda ao trocar) -->
         <div class="relative mt-6 inline-block">
@@ -35,23 +32,23 @@
       <!-- Classificação + Confrontos lado a lado no desktop -->
       <div class="grid gap-8 lg:grid-cols-12">
         <!-- Classificação (coluna larga) -->
-        <section class="lg:col-span-7">
+        <section class="min-w-0 lg:col-span-7">
         <h2 class="mb-4 font-display text-3xl uppercase tracking-tight md:text-4xl">Classificação</h2>
 
         <div v-if="standings.length > 0" class="space-y-6">
           <div v-for="g in standingsGroups" :key="g.group || 'unico'">
             <h3 v-if="g.group" class="mb-3 font-display text-xl uppercase tracking-tight text-brand-primary">Grupo {{ g.group }}</h3>
             <div class="overflow-x-auto rounded-xl border border-slate-100 shadow-sm">
-              <table class="w-full min-w-[560px] border-collapse text-sm">
+              <table class="w-full border-collapse text-sm sm:min-w-[560px]">
                 <thead>
                   <tr class="bg-brand-dark text-white">
                     <th class="px-3 py-3 text-center text-xs font-bold uppercase tracking-widest">#</th>
                     <th class="px-3 py-3 text-left text-xs font-bold uppercase tracking-widest">Time</th>
                     <th class="px-3 py-3 text-center text-xs font-bold uppercase tracking-widest" title="Pontos">PTS</th>
                     <th class="px-3 py-3 text-center text-xs font-bold uppercase tracking-widest" title="Jogos">J</th>
-                    <th class="px-3 py-3 text-center text-xs font-bold uppercase tracking-widest" title="Vitórias">V</th>
-                    <th class="px-3 py-3 text-center text-xs font-bold uppercase tracking-widest" title="Empates">E</th>
-                    <th class="px-3 py-3 text-center text-xs font-bold uppercase tracking-widest" title="Derrotas">D</th>
+                    <th class="hidden px-3 py-3 text-center text-xs font-bold uppercase tracking-widest sm:table-cell" title="Vitórias">V</th>
+                    <th class="hidden px-3 py-3 text-center text-xs font-bold uppercase tracking-widest sm:table-cell" title="Empates">E</th>
+                    <th class="hidden px-3 py-3 text-center text-xs font-bold uppercase tracking-widest sm:table-cell" title="Derrotas">D</th>
                     <th class="px-3 py-3 text-center text-xs font-bold uppercase tracking-widest" title="Saldo de gols">SG</th>
                   </tr>
                 </thead>
@@ -64,19 +61,19 @@
                   >
                     <td class="px-3 py-2.5 text-center font-bold text-slate-500">{{ row.position }}</td>
                     <td class="px-3 py-2.5">
-                      <div class="flex items-center gap-2">
+                      <div class="flex min-w-0 items-center gap-2">
                         <span class="grid size-7 shrink-0 place-items-center overflow-hidden rounded-full bg-slate-100 ring-1 ring-slate-200">
-                          <img v-if="row.logoUrl" :src="row.logoUrl" :alt="row.teamName" class="size-6 object-contain" />
+                          <img v-if="row.logoUrl" :src="imgLogo(row.logoUrl, 48)" :alt="row.teamName" class="size-6 object-contain" />
                           <span v-else class="text-[9px] font-bold text-slate-400">{{ initials(row.teamName) }}</span>
                         </span>
-                        <span :class="row.isOwnClub ? 'font-bold text-brand-primary' : 'font-semibold text-slate-800'">{{ row.teamName }}</span>
+                        <span class="truncate" :class="row.isOwnClub ? 'font-bold text-brand-primary' : 'font-semibold text-slate-800'">{{ row.teamName }}</span>
                       </div>
                     </td>
                     <td class="px-3 py-2.5 text-center font-bold" :class="row.isOwnClub ? 'text-brand-primary' : 'text-slate-800'">{{ row.points }}</td>
                     <td class="px-3 py-2.5 text-center text-slate-600">{{ row.played }}</td>
-                    <td class="px-3 py-2.5 text-center text-slate-600">{{ row.won }}</td>
-                    <td class="px-3 py-2.5 text-center text-slate-600">{{ row.drawn }}</td>
-                    <td class="px-3 py-2.5 text-center text-slate-600">{{ row.lost }}</td>
+                    <td class="hidden px-3 py-2.5 text-center text-slate-600 sm:table-cell">{{ row.won }}</td>
+                    <td class="hidden px-3 py-2.5 text-center text-slate-600 sm:table-cell">{{ row.drawn }}</td>
+                    <td class="hidden px-3 py-2.5 text-center text-slate-600 sm:table-cell">{{ row.lost }}</td>
                     <td class="px-3 py-2.5 text-center font-semibold" :class="sgClass(row.goalsFor - row.goalsAgainst)">
                       {{ (row.goalsFor - row.goalsAgainst) > 0 ? '+' : '' }}{{ row.goalsFor - row.goalsAgainst }}
                     </td>
@@ -95,7 +92,7 @@
       </section>
 
         <!-- Confrontos (coluna estreita, cards empilhados) -->
-        <section class="lg:col-span-5">
+        <section class="min-w-0 lg:col-span-5">
         <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
           <h2 class="font-display text-3xl uppercase tracking-tight md:text-4xl">Confrontos</h2>
           <div class="flex flex-wrap gap-2">
@@ -113,20 +110,20 @@
 
         <div v-if="matches.length > 0" class="grid gap-4">
           <div v-for="match in matches" :key="match.id" class="rounded-xl border border-slate-100 p-4 shadow-sm">
-            <div class="mb-3 flex items-center justify-between gap-2 text-xs uppercase tracking-widest text-slate-400">
-              <span class="truncate">
+            <div class="mb-3 flex items-center justify-between gap-2 text-[11px] uppercase tracking-widest text-slate-400 sm:text-xs">
+              <span class="min-w-0 truncate">
                 {{ match.championship || 'Amistoso' }}<span v-if="match.phase"> · {{ match.phase }}</span>
               </span>
               <span class="shrink-0">{{ formatMatchDate(match.date) }}</span>
             </div>
 
-            <div class="flex items-center justify-between gap-3">
-              <div class="flex flex-1 items-center gap-2">
+            <div class="flex items-center justify-between gap-2 sm:gap-3">
+              <div class="flex min-w-0 flex-1 items-center gap-2">
                 <span class="grid size-8 shrink-0 place-items-center overflow-hidden rounded-full bg-slate-100 ring-1 ring-slate-200">
-                  <img v-if="match.homeLogo" :src="match.homeLogo" :alt="match.homeName" class="size-7 object-contain" />
+                  <img v-if="match.homeLogo" :src="imgLogo(match.homeLogo, 56)" :alt="match.homeName" class="size-7 object-contain" />
                   <span v-else class="text-[10px] font-bold text-slate-400">{{ initials(match.homeName) }}</span>
                 </span>
-                <span class="font-display text-lg uppercase leading-tight">{{ match.homeName }}</span>
+                <span class="truncate font-display text-base uppercase leading-tight sm:text-lg">{{ match.homeName }}</span>
               </div>
 
               <div class="shrink-0 text-center">
@@ -139,17 +136,17 @@
                 <span v-else class="font-display text-lg italic text-slate-300">VS</span>
               </div>
 
-              <div class="flex flex-1 items-center justify-end gap-2 text-right">
-                <span class="font-display text-lg uppercase leading-tight">{{ match.awayName }}</span>
+              <div class="flex min-w-0 flex-1 items-center justify-end gap-2 text-right">
+                <span class="truncate font-display text-base uppercase leading-tight sm:text-lg">{{ match.awayName }}</span>
                 <span class="grid size-8 shrink-0 place-items-center overflow-hidden rounded-full bg-slate-100 ring-1 ring-slate-200">
-                  <img v-if="match.opponentLogo" :src="match.opponentLogo" :alt="match.awayName" class="size-7 object-contain" />
+                  <img v-if="match.opponentLogo" :src="imgLogo(match.opponentLogo, 56)" :alt="match.awayName" class="size-7 object-contain" />
                   <span v-else class="text-[10px] font-bold text-slate-400">{{ initials(match.awayName) }}</span>
                 </span>
               </div>
             </div>
 
             <div class="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs uppercase tracking-widest text-slate-400">
-              <span class="truncate">📍 {{ match.location }}</span>
+              <span class="min-w-0 truncate">📍 {{ match.location }}</span>
               <span v-if="!match.scheduled" class="shrink-0 px-2 py-0.5 text-[10px] font-bold text-white" :class="resultBadgeClass(match.result)">
                 {{ getResultLabel(match.result) }}
               </span>
@@ -172,6 +169,7 @@ import { ref, computed, watch, onMounted } from 'vue';
 import { useHead, useApi } from '#imports';
 import BracketBoard from '~/components/ui/BracketBoard.vue';
 import { useSiteSettings } from '~/composables/useSiteSettings';
+import { imgLogo } from '~/utils/cloudinary';
 
 useHead({
   title: 'Campeonatos',

@@ -11,7 +11,14 @@ export default defineNuxtConfig({
     '~/assets/css/main.css'
   ],
   vite: {
-    plugins: [tailwindcss()]
+    plugins: [tailwindcss()],
+    ssr: {
+      // O @vercel/analytics fica içado na raiz do monorepo, mas o vue-router
+      // mora em apps/web/node_modules: a resolução do Node não alcança e o
+      // `nuxt dev` responde 500 em todas as rotas. Processando o pacote pelo
+      // Vite (em vez de externalizar), quem resolve é o bundler.
+      noExternal: ['@vercel/analytics']
+    }
   },
   app: {
     head: {

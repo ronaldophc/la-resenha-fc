@@ -5,7 +5,7 @@
       <NuxtLink to="/" class="flex items-center gap-3">
         <img
           v-if="settings.logoUrl"
-          :src="settings.logoUrl"
+          :src="imgLogo(settings.logoUrl, 80)"
           :alt="settings.clubName"
           class="size-10 rounded-full object-contain ring-1 ring-white/15"
         />
@@ -65,6 +65,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import { useSiteSettings } from '~/composables/useSiteSettings';
+import { imgLogo } from '~/utils/cloudinary';
 
 const { settings, load: loadSettings } = useSiteSettings();
 const isMobileMenuOpen = ref(false);

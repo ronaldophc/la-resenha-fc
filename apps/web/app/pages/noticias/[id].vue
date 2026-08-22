@@ -33,7 +33,7 @@
 
         <div v-if="getImageUrl(article.imageUrl)" class="mt-8 overflow-hidden rounded-xl border border-slate-100">
           <img
-            :src="getImageUrl(article.imageUrl)"
+            :src="imgNewsHero(getImageUrl(article.imageUrl))"
             :alt="article.title"
             class="max-h-[480px] w-full object-cover"
             @error="setDefaultImage"
@@ -65,6 +65,7 @@
 import { ref, onMounted } from 'vue';
 import { useRoute, useHead } from '#imports';
 import { useApi } from '~/composables/useApi';
+import { imgNewsHero } from '~/utils/cloudinary';
 import { formatDateLong } from '~/utils/formatters';
 
 interface Article {

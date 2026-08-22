@@ -2,6 +2,7 @@ import { Injectable, NotFoundException, BadRequestException } from '@nestjs/comm
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateMatchDto } from './dto/create-match.dto';
 import { TiesService } from '../ties/ties.service';
+import { normalizeGroupName } from '../common/group-name';
 
 const MATCH_INCLUDE = {
   championship: true,
@@ -42,7 +43,7 @@ export class MatchesService {
         homePenalties: data.homePenalties ?? null,
         awayPenalties: data.awayPenalties ?? null,
         phase: data.phase?.trim() || null,
-        groupName: data.groupName?.trim() || null,
+        groupName: normalizeGroupName(data.groupName),
         homeTeamId: homeTeam?.id ?? null,
         awayTeamId: awayTeam?.id ?? null,
         championshipId: championship?.id ?? null,
@@ -156,7 +157,7 @@ export class MatchesService {
     if (data.homePenalties !== undefined) updateData.homePenalties = data.homePenalties;
     if (data.awayPenalties !== undefined) updateData.awayPenalties = data.awayPenalties;
     if (data.phase !== undefined) updateData.phase = data.phase?.trim() || null;
-    if (data.groupName !== undefined) updateData.groupName = data.groupName?.trim() || null;
+    if (data.groupName !== undefined) updateData.groupName = normalizeGroupName(data.groupName);
 
     // Mantém o campo textual legado coerente com os times informados
     if (data.opponent !== undefined || data.homeTeamId !== undefined || data.awayTeamId !== undefined) {
