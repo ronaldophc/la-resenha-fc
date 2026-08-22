@@ -106,7 +106,7 @@
         <VCard v-for="news in newsItems" :key="news.id" class="news-card">
           <div class="news-image-container">
             <img 
-              :src="news.imageUrl || 'https://images.unsplash.com/photo-1508098682722-e99c43a406b2?q=80&w=600&auto=format&fit=crop'" 
+              :src="imgNewsCard(news.imageUrl) || 'https://images.unsplash.com/photo-1508098682722-e99c43a406b2?q=80&w=600&auto=format&fit=crop'" 
               :alt="news.title"
               class="news-image"
             />
@@ -139,6 +139,7 @@ import { useHead, definePageMeta } from '#imports';
 import Editor from '@tinymce/tinymce-vue';
 import { useApi } from '~/composables/useApi';
 import { useFeedback } from '~/composables/useFeedback';
+import { imgNewsCard } from '~/utils/cloudinary';
 import { useSiteSettings } from '~/composables/useSiteSettings';
 import { formatDateTime } from '~/utils/formatters';
 import VCard from '~/components/ui/VCard.vue';

@@ -3,7 +3,7 @@
     <VCard variant="featured" class="login-card">
       <div class="login-header">
         <div class="login-brand">
-          <img v-if="settings.logoUrl" :src="settings.logoUrl" :alt="settings.clubName" class="login-logo" />
+          <img v-if="settings.logoUrl" :src="imgLogo(settings.logoUrl, 160)" :alt="settings.clubName" class="login-logo" />
           <span class="login-club">{{ settings.clubName }}</span>
         </div>
       </div>
@@ -64,6 +64,7 @@ import { ref, reactive, onMounted } from 'vue';
 import { useHead, definePageMeta } from '#imports';
 import { useAuth } from '~/composables/useAuth';
 import { useSiteSettings } from '~/composables/useSiteSettings';
+import { imgLogo } from '~/utils/cloudinary';
 import VCard from '~/components/ui/VCard.vue';
 import VButton from '~/components/ui/VButton.vue';
 

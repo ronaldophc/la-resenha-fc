@@ -22,7 +22,7 @@
         <div class="champ-info-title">
           <div class="champ-logo-wrapper">
             <img 
-              :src="championship.logoUrl || PLACEHOLDER_CHAMP"
+              :src="imgLogo(championship.logoUrl, 128) || PLACEHOLDER_CHAMP"
               :alt="championship.name"
               class="champ-logo"
               @error="onImageError($event, PLACEHOLDER_CHAMP)"
@@ -234,7 +234,7 @@
                 <td class="team-cell font-bold text-white">
                   <div class="table-team-info">
                     <img 
-                      :src="standing.team?.logoUrl || PLACEHOLDER_TEAM"
+                      :src="imgLogo(standing.team?.logoUrl, 64) || PLACEHOLDER_TEAM"
                       :alt="standing.team?.name"
                       class="table-team-logo"
                       @error="onImageError($event, PLACEHOLDER_TEAM)"
@@ -358,8 +358,21 @@
             </div>
             <div class="form-group" v-if="isGroupsFormat">
               <label>Grupo</label>
-              <input v-model="matchForm.groupName" type="text" maxlength="30" placeholder="Ex: A" class="form-input" />
-              <p class="form-help">Grupo em que o jogo acontece (entra na tabela do grupo).</p>
+              <!-- Select em vez de texto livre: o grupo do jogo TEM que ser um dos
+                   grupos das inscrições, senão o jogo não entra em tabela nenhuma. -->
+              <select v-model="matchForm.groupName" class="form-input">
+                <option value="">— Sem grupo —</option>
+                <option v-for="g in groupOptions" :key="g" :value="g">{{ g }}</option>
+              </select>
+              <p class="form-help">
+                <template v-if="groupOptions.length">
+                  Grupo em que o jogo acontece (entra na tabela do grupo).
+                </template>
+                <template v-else>
+                  Nenhum grupo definido nas inscrições ainda — defina o grupo dos times
+                  na lista de inscritos primeiro.
+                </template>
+              </p>
             </div>
             <div class="form-group">
               <label>Data e horário *</label>
@@ -404,6 +417,7 @@ import { ref, computed, onMounted, watch } from 'vue';
 import { useRoute, useHead, definePageMeta } from '#imports';
 import { useApi } from '~/composables/useApi';
 import { useFeedback } from '~/composables/useFeedback';
+import { imgLogo } from '~/utils/cloudinary';
 import { formatDateTime, toDatetimeLocal } from '~/utils/formatters';
 import { onImageError, PLACEHOLDER_TEAM, PLACEHOLDER_CHAMP } from '~/utils/placeholders';
 import VCard from '~/components/ui/VCard.vue';
@@ -473,6 +487,19 @@ const form = ref({
 });
 
 const isGroupsFormat = computed(() => championship.value?.format === 'GRUPOS_MATA_MATA');
+
+/**
+ * Grupos existentes, vindos das inscrições dos times — é a lista que a
+ * classificação usa para montar as tabelas. O jogo precisa apontar para um
+ * destes valores; qualquer outro texto faria o jogo não ser contado.
+ */
+const groupOptions = computed(() => {
+  const set = new Set<string>();
+  for (const s of championship.value?.standings || []) {
+    if (s.group) set.add(s.group);
+  }
+  return Array.from(set).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+});
 const isKnockout = computed(() =>
   championship.value?.format === 'MATA_MATA' || championship.value?.format === 'GRUPOS_MATA_MATA',
 );

@@ -3,7 +3,7 @@
     <div class="image-upload__row">
       <!-- Prévia -->
       <div class="image-upload__preview" :class="{ 'image-upload__preview--empty': !modelValue }">
-        <img v-if="modelValue" :src="modelValue" :alt="label" class="image-upload__img" />
+        <img v-if="modelValue" :src="imgLogo(modelValue, 400)" :alt="label" class="image-upload__img" />
         <span v-else class="material-symbols-outlined image-upload__placeholder">image</span>
       </div>
 
@@ -33,18 +33,39 @@
 
     <p v-if="uploading" class="image-upload__status">Enviando imagem, aguarde...</p>
     <p v-else-if="error" class="image-upload__status image-upload__status--error">{{ error }}</p>
-    <p v-else class="image-upload__hint">Formatos de imagem (JPG, PNG, WEBP...). Máx. 5 MB.</p>
+    <p v-else class="image-upload__hint">
+      Formatos de imagem (JPG, PNG, WEBP...). Máx. 5 MB.
+      <template v-if="aspect"> Você escolhe o recorte antes de enviar.</template>
+    </p>
+
+    <!-- Recorte manual: só quando o campo define uma proporção -->
+    <ImageCropper
+      v-if="pendingFile && aspect"
+      :file="pendingFile"
+      :aspect="aspect"
+      :title="`Ajustar recorte — ${label || 'imagem'}`"
+      @cropped="onCropped"
+      @cancel="cancelCrop"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { useApi } from '~/composables/useApi';
+import { imgLogo } from '~/utils/cloudinary';
+import ImageCropper from '~/components/ui/ImageCropper.vue';
 
 const props = defineProps<{
   modelValue: string;
   label?: string;
   folderHint?: string;
+  /**
+   * Proporção (largura/altura) do recorte. Quando informada, o usuário ajusta o
+   * enquadramento antes do envio e só o recorte é enviado. Sem ela, o arquivo
+   * sobe como está — comportamento dos demais campos de imagem.
+   */
+  aspect?: number;
 }>();
 
 const emit = defineEmits<{ (e: 'update:modelValue', value: string): void }>();
@@ -58,26 +79,19 @@ const error = ref('');
 // id único para o par input/label (permite vários uploads na mesma tela)
 const inputId = computed(() => `img-upload-${Math.random().toString(36).slice(2, 9)}`);
 
-const onFileChange = async (event: Event) => {
-  const target = event.target as HTMLInputElement;
-  const file = target.files?.[0];
-  if (!file) return;
+/** Arquivo escolhido aguardando recorte (só usado quando `aspect` é definido). */
+const pendingFile = ref<File | null>(null);
 
-  error.value = '';
+const resetInput = () => {
+  if (fileInput.value) fileInput.value.value = '';
+};
 
-  if (!file.type.startsWith('image/')) {
-    error.value = 'Selecione um arquivo de imagem.';
-    return;
-  }
-  if (file.size > 5 * 1024 * 1024) {
-    error.value = 'A imagem excede o limite de 5 MB.';
-    return;
-  }
-
+/** Envia o arquivo/recorte para a API e devolve a URL pelo v-model. */
+const upload = async (data: Blob, filename: string) => {
   uploading.value = true;
   try {
     const formData = new FormData();
-    formData.append('file', file);
+    formData.append('file', data, filename);
     // Não define Content-Type: o navegador cuida do boundary do multipart
     const res = await request<any>('/uploads', { method: 'POST', body: formData });
     const url = res?.data?.url || res?.url;
@@ -88,8 +102,46 @@ const onFileChange = async (event: Event) => {
     error.value = (Array.isArray(apiMsg) ? apiMsg[0] : apiMsg) || 'Falha ao enviar a imagem.';
   } finally {
     uploading.value = false;
-    if (fileInput.value) fileInput.value.value = '';
+    resetInput();
   }
+};
+
+const onFileChange = async (event: Event) => {
+  const target = event.target as HTMLInputElement;
+  const file = target.files?.[0];
+  if (!file) return;
+
+  error.value = '';
+
+  if (!file.type.startsWith('image/')) {
+    error.value = 'Selecione um arquivo de imagem.';
+    resetInput();
+    return;
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    error.value = 'A imagem excede o limite de 5 MB.';
+    resetInput();
+    return;
+  }
+
+  // Com proporção definida, o envio só acontece depois do recorte.
+  if (props.aspect) {
+    pendingFile.value = file;
+    return;
+  }
+
+  await upload(file, file.name);
+};
+
+const onCropped = async (blob: Blob) => {
+  const base = pendingFile.value?.name?.replace(/\.[^.]+$/, '') || 'foto';
+  pendingFile.value = null;
+  await upload(blob, `${base}-recorte.jpg`);
+};
+
+const cancelCrop = () => {
+  pendingFile.value = null;
+  resetInput();
 };
 
 const clearImage = () => {

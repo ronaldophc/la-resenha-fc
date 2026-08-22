@@ -52,7 +52,7 @@
 
             <div class="form-group">
               <label>Foto do Jogador (Opcional)</label>
-              <ImageUpload v-model="form.photoUrl" label="Foto do jogador" />
+              <ImageUpload v-model="form.photoUrl" label="Foto do jogador" :aspect="3 / 4" />
             </div>
           </div>
 
@@ -92,7 +92,7 @@
             <tr v-for="player in players" :key="player.id">
               <td class="photo-cell">
                 <img 
-                  :src="player.photoUrl || 'https://images.unsplash.com/photo-1543351611-58f69d7c1781?q=80&w=100&auto=format&fit=crop'" 
+                  :src="imgPlayer(player.photoUrl) || 'https://images.unsplash.com/photo-1543351611-58f69d7c1781?q=80&w=100&auto=format&fit=crop'" 
                   :alt="player.name"
                   class="player-avatar"
                 />
@@ -131,6 +131,7 @@ import { ref, onMounted } from 'vue';
 import { useHead, definePageMeta } from '#imports';
 import { useApi } from '~/composables/useApi';
 import { useFeedback } from '~/composables/useFeedback';
+import { imgPlayer } from '~/utils/cloudinary';
 import { useSiteSettings } from '~/composables/useSiteSettings';
 import VCard from '~/components/ui/VCard.vue';
 import VButton from '~/components/ui/VButton.vue';

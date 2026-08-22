@@ -6,9 +6,6 @@
         <div class="grid items-start gap-10 lg:grid-cols-12">
           <!-- Conteúdo (7 col) -->
           <div class="lg:col-span-7">
-            <p class="mb-4 text-xs font-bold uppercase tracking-widest text-brand-accent">
-              Várzea Raiz
-            </p>
             <h1 class="font-display text-6xl uppercase italic leading-none md:text-8xl">
               {{ settings.clubName }}
             </h1>
@@ -16,11 +13,11 @@
             <div class="relative mt-8 overflow-hidden rounded-xl ring-1 ring-white/10">
               <img
                 v-if="settings.bannerUrl"
-                :src="settings.bannerUrl"
+                :src="imgBanner(settings.bannerUrl)"
                 :alt="settings.clubName"
-                class="aspect-[21/9] w-full object-cover"
+                class="aspect-[16/9] w-full object-cover"
               />
-              <div v-else class="grid aspect-[21/9] w-full place-items-center bg-white/5 text-xs uppercase tracking-widest text-white/30">
+              <div v-else class="grid aspect-[16/9] w-full place-items-center bg-white/5 text-xs uppercase tracking-widest text-white/30">
                 Imagem do time
               </div>
               <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-brand-dark/70 via-transparent to-transparent"></div>
@@ -41,7 +38,7 @@
                 <div class="flex items-center justify-between gap-4 py-8">
                   <div class="flex flex-1 flex-col items-center gap-2 text-center">
                     <div class="grid size-16 place-items-center rounded-full bg-slate-100 ring-1 ring-slate-200">
-                      <img v-if="getTeamLogo(settings.clubName)" :src="getTeamLogo(settings.clubName)" :alt="settings.clubName" class="size-12 rounded-full object-contain" />
+                      <img v-if="getTeamLogo(settings.clubName)" :src="imgLogo(getTeamLogo(settings.clubName), 96)" :alt="settings.clubName" class="size-12 rounded-full object-contain" />
                       <span v-else class="font-display text-xl uppercase text-slate-400">{{ initials(settings.clubName) }}</span>
                     </div>
                     <span class="font-display text-lg uppercase leading-tight">{{ settings.clubName }}</span>
@@ -51,7 +48,7 @@
 
                   <div class="flex flex-1 flex-col items-center gap-2 text-center">
                     <div class="grid size-16 place-items-center rounded-full bg-slate-100 ring-1 ring-slate-200">
-                      <img v-if="getTeamLogo(nextMatch.opponent)" :src="getTeamLogo(nextMatch.opponent)" :alt="nextMatch.opponent" class="size-12 rounded-full object-contain" />
+                      <img v-if="getTeamLogo(nextMatch.opponent)" :src="imgLogo(getTeamLogo(nextMatch.opponent), 96)" :alt="nextMatch.opponent" class="size-12 rounded-full object-contain" />
                       <span v-else class="font-display text-xl uppercase text-slate-400">{{ initials(nextMatch.opponent) }}</span>
                     </div>
                     <span class="font-display text-lg uppercase leading-tight">{{ nextMatch.opponent }}</span>
@@ -87,20 +84,20 @@
       </div>
     </section>
 
-    <!-- 2. ÚLTIMAS NOTÍCIAS -->
-    <section class="bg-background">
+    <!-- 2. ÚLTIMAS NOTÍCIAS (a seção inteira sai quando não há notícia) -->
+    <section v-if="newsList.length > 0" class="bg-background">
       <div class="mx-auto max-w-7xl px-6 py-14">
         <div class="mb-8 flex items-end justify-between border-b border-slate-200 pb-4">
           <h2 class="font-display text-4xl uppercase tracking-tight md:text-5xl">Últimas Notícias</h2>
           <span class="text-xs font-bold uppercase tracking-widest text-brand-primary">Fique por dentro</span>
         </div>
 
-        <div v-if="newsList.length > 0" class="grid gap-8 md:grid-cols-3">
+        <div class="grid gap-8 md:grid-cols-3">
           <NuxtLink v-for="n in newsList" :key="n.id" :to="'/noticias/' + n.id" class="group block">
             <div class="overflow-hidden rounded-lg bg-slate-100">
               <img
                 v-if="getImageUrl(n.imageUrl)"
-                :src="getImageUrl(n.imageUrl)"
+                :src="imgNewsCard(getImageUrl(n.imageUrl))"
                 :alt="n.title"
                 loading="lazy"
                 class="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-105"
@@ -117,7 +114,6 @@
             </div>
           </NuxtLink>
         </div>
-        <p v-else class="text-sm text-slate-500">Nenhuma notícia publicada ainda.</p>
       </div>
     </section>
 
@@ -138,7 +134,7 @@
           <div v-for="p in players" :key="p.id" class="group relative overflow-hidden rounded-lg bg-slate-800">
             <img
               v-if="getImageUrl(p.photoUrl)"
-              :src="getImageUrl(p.photoUrl)"
+              :src="imgPlayer(getImageUrl(p.photoUrl))"
               :alt="p.name"
               loading="lazy"
               class="aspect-[3/4] w-full object-cover transition-transform duration-700 group-hover:scale-105"
@@ -192,7 +188,7 @@
 
               <span class="flex items-center gap-2">
                 <span class="grid size-7 shrink-0 place-items-center overflow-hidden rounded-full bg-slate-100 ring-1 ring-slate-200">
-                  <img v-if="teamCrest(m, 'home')" :src="teamCrest(m, 'home')" :alt="sideName(m, 'home')" class="size-6 object-contain" />
+                  <img v-if="teamCrest(m, 'home')" :src="imgLogo(teamCrest(m, 'home'), 48)" :alt="sideName(m, 'home')" class="size-6 object-contain" />
                   <span v-else class="text-[9px] font-bold text-slate-400">{{ initials(sideName(m, 'home')) }}</span>
                 </span>
                 <span class="font-display text-lg uppercase">{{ sideName(m, 'home') }}</span>
@@ -205,7 +201,7 @@
 
               <span class="flex items-center gap-2">
                 <span class="grid size-7 shrink-0 place-items-center overflow-hidden rounded-full bg-slate-100 ring-1 ring-slate-200">
-                  <img v-if="teamCrest(m, 'away')" :src="teamCrest(m, 'away')" :alt="sideName(m, 'away')" class="size-6 object-contain" />
+                  <img v-if="teamCrest(m, 'away')" :src="imgLogo(teamCrest(m, 'away'), 48)" :alt="sideName(m, 'away')" class="size-6 object-contain" />
                   <span v-else class="text-[9px] font-bold text-slate-400">{{ initials(sideName(m, 'away')) }}</span>
                 </span>
                 <span class="font-display text-lg uppercase">{{ sideName(m, 'away') }}</span>
@@ -234,13 +230,13 @@
           <div class="sponsors-track" :class="{ 'sponsors-track--animated': animateSponsors }" ref="sponsorsTrack">
             <div class="sponsors-group" ref="sponsorsGroup">
               <NuxtLink v-for="s in sponsors" :key="s.id" to="/patrocinadores" class="sponsors-item" :title="s.name">
-                <img v-if="s.logoUrl" :src="s.logoUrl" :alt="s.name" class="sponsors-logo" />
+                <img v-if="s.logoUrl" :src="imgSponsor(s.logoUrl)" :alt="s.name" class="sponsors-logo" />
                 <span v-else class="sponsors-name">{{ s.name }}</span>
               </NuxtLink>
             </div>
             <div v-if="animateSponsors" class="sponsors-group" aria-hidden="true">
               <NuxtLink v-for="s in sponsors" :key="'dup-' + s.id" to="/patrocinadores" class="sponsors-item" tabindex="-1" :title="s.name">
-                <img v-if="s.logoUrl" :src="s.logoUrl" :alt="s.name" class="sponsors-logo" />
+                <img v-if="s.logoUrl" :src="imgSponsor(s.logoUrl)" :alt="s.name" class="sponsors-logo" />
                 <span v-else class="sponsors-name">{{ s.name }}</span>
               </NuxtLink>
             </div>
@@ -287,6 +283,7 @@
 import { ref, computed, onMounted, nextTick, onBeforeUnmount } from 'vue';
 import { useHead, useApi } from '#imports';
 import { useSiteSettings } from '~/composables/useSiteSettings';
+import { imgBanner, imgLogo, imgNewsCard, imgPlayer, imgSponsor } from '~/utils/cloudinary';
 
 // Configurações do clube: precisam existir ANTES do useHead, que avalia os
 // getters de title/description durante o setup.
