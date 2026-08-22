@@ -8,7 +8,7 @@
             {{ sidebarOpen ? '✕' : '☰' }}
           </button>
           <NuxtLink to="/" class="brand-link">
-            <img v-if="settings.logoUrl" :src="settings.logoUrl" :alt="settings.clubName" class="brand-logo" />
+            <img v-if="settings.logoUrl" :src="imgLogo(settings.logoUrl, 96)" :alt="settings.clubName" class="brand-logo" />
             <span class="title">{{ settings.clubName }}</span>
           </NuxtLink>
         </div>
@@ -67,6 +67,7 @@ import { ref, onMounted } from 'vue';
 import { useAuth } from '#imports';
 import { useSiteSettings } from '~/composables/useSiteSettings';
 import VButton from '~/components/ui/VButton.vue';
+import { imgLogo } from '~/utils/cloudinary';
 
 const { user, logout } = useAuth();
 const { settings, load: loadSettings } = useSiteSettings();

@@ -1,4 +1,9 @@
-import { Injectable, BadRequestException, InternalServerErrorException } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  BadRequestException,
+  InternalServerErrorException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { v2 as cloudinary } from 'cloudinary';
 
@@ -11,6 +16,7 @@ export const DEFAULT_CLOUDINARY_FOLDER = 'club-site';
 
 @Injectable()
 export class UploadsService {
+  private readonly logger = new Logger(UploadsService.name);
   private configured = false;
   /** Pasta do Cloudinary onde as imagens deste projeto são salvas. */
   private readonly folder: string;
@@ -32,6 +38,18 @@ export class UploadsService {
         secure: true,
       });
       this.configured = true;
+      // Só o cloud_name é público; chave e segredo nunca vão para o log.
+      this.logger.log(`Cloudinary configurado (cloud: ${cloudName}, pasta: ${this.folder})`);
+    } else {
+      const missing = [
+        !cloudName && 'CLOUDINARY_CLOUD_NAME',
+        !apiKey && 'CLOUDINARY_API_KEY',
+        !apiSecret && 'CLOUDINARY_API_SECRET',
+      ].filter(Boolean);
+      this.logger.warn(
+        `Upload de imagens desativado — variáveis ausentes: ${missing.join(', ')}. ` +
+          `O .env é lido a partir do diretório de execução (cwd: ${process.cwd()}).`,
+      );
     }
   }
 
@@ -58,7 +76,13 @@ export class UploadsService {
         stream.end(file.buffer);
       });
       return { url: result.secure_url };
-    } catch {
+    } catch (error: any) {
+      // O erro do Cloudinary era descartado, então "credencial inválida",
+      // "arquivo grande" e "sem rede" viravam a mesma mensagem genérica.
+      // Registra a causa no servidor (sem expor chave/segredo).
+      const detail = error?.message || error?.error?.message || 'erro desconhecido';
+      const status = error?.http_code ? ` (http_code ${error.http_code})` : '';
+      this.logger.error(`Falha no upload para o Cloudinary${status}: ${detail}`);
       throw new InternalServerErrorException('Falha ao enviar a imagem. Tente novamente.');
     }
   }

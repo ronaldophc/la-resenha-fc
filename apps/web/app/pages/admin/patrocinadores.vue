@@ -93,7 +93,7 @@
         <div class="sponsor-logo-wrapper">
           <img
             v-if="sponsor.logoUrl"
-            :src="sponsor.logoUrl"
+            :src="imgSponsor(sponsor.logoUrl)"
             :alt="sponsor.name"
             class="sponsor-logo"
           />
@@ -115,6 +115,7 @@ import { ref, onMounted } from 'vue';
 import { useHead, definePageMeta } from '#imports';
 import { useApi } from '~/composables/useApi';
 import { useFeedback } from '~/composables/useFeedback';
+import { imgSponsor } from '~/utils/cloudinary';
 import { useSiteSettings } from '~/composables/useSiteSettings';
 import VCard from '~/components/ui/VCard.vue';
 import VButton from '~/components/ui/VButton.vue';

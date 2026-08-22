@@ -6,9 +6,6 @@
         <p class="mb-3 text-base font-bold uppercase tracking-widest text-brand-primary md:text-lg">Nosso time</p>
         <h1 class="font-display text-5xl uppercase italic leading-none md:text-7xl">Elenco</h1>
         <div class="mt-4 h-1 w-16 bg-brand-accent"></div>
-        <p class="mt-5 max-w-2xl text-sm leading-relaxed text-slate-600">
-          Os guerreiros que vestem o manto do {{ settings.clubName }} e dominam a quadra — talento e raça em cada jogo.
-        </p>
       </header>
 
       <!-- Filtros por posição -->
@@ -35,7 +32,7 @@
         >
           <img
             v-if="player.photoUrl"
-            :src="player.photoUrl"
+            :src="imgPlayer(player.photoUrl)"
             :alt="`Foto do jogador ${player.name}`"
             loading="lazy"
             class="aspect-[3/4] w-full object-cover transition-transform duration-700 group-hover:scale-105"
@@ -80,6 +77,7 @@
 import { ref, computed, onMounted } from 'vue';
 import { useHead, useApi } from '#imports';
 import { useSiteSettings } from '~/composables/useSiteSettings';
+import { imgPlayer } from '~/utils/cloudinary';
 
 useHead({
   title: 'Elenco',

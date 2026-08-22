@@ -3,6 +3,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateStandingDto } from './dto/create-standing.dto';
 import { UpdateStandingDto } from './dto/update-standing.dto';
 import { computeStandings } from './standings-calculator';
+import { normalizeGroupName } from '../common/group-name';
 
 /**
  * A tabela de classificação não é armazenada: cada linha de `standings` no
@@ -48,7 +49,7 @@ export class StandingsService {
         championshipId: createStandingDto.championshipId,
         teamId: createStandingDto.teamId,
         pointsAdjustment: createStandingDto.pointsAdjustment ?? 0,
-        groupName: createStandingDto.groupName?.trim() || null,
+        groupName: normalizeGroupName(createStandingDto.groupName),
       },
       include: {
         championship: true,
@@ -116,15 +117,23 @@ export class StandingsService {
     // Mata-mata puro não tem tabela de classificação (só chaveamento)
     if (format === 'MATA_MATA') return [];
 
-    // Grupos + mata-mata: uma tabela por grupo, contando só os jogos daquele grupo
+    // Grupos + mata-mata: uma tabela por grupo, contando só os jogos daquele grupo.
+    // A comparação é feita sobre o nome NORMALIZADO: inscrição gravada como "B" e
+    // partida como "Grupo B" são o mesmo grupo. Sem isso a tabela zera em silêncio.
     if (format === 'GRUPOS_MATA_MATA') {
       const groups = Array.from(
-        new Set(enrollments.map((e) => e.groupName).filter((g): g is string => !!g)),
+        new Set(
+          enrollments
+            .map((e) => normalizeGroupName(e.groupName))
+            .filter((g): g is string => !!g),
+        ),
       ).sort((a, b) => a.localeCompare(b, 'pt-BR'));
 
       return groups.flatMap((group) => {
-        const groupEnrollments = enrollments.filter((e) => e.groupName === group);
-        const groupMatches = matches.filter((m) => m.groupName === group);
+        const groupEnrollments = enrollments.filter(
+          (e) => normalizeGroupName(e.groupName) === group,
+        );
+        const groupMatches = matches.filter((m) => normalizeGroupName(m.groupName) === group);
         return this.buildRows(championship, groupEnrollments, groupMatches, group);
       });
     }
@@ -211,7 +220,7 @@ export class StandingsService {
         pointsAdjustment: updateStandingDto.pointsAdjustment,
         groupName:
           updateStandingDto.groupName !== undefined
-            ? (updateStandingDto.groupName?.trim() || null)
+            ? normalizeGroupName(updateStandingDto.groupName)
             : undefined,
       },
       include: {
